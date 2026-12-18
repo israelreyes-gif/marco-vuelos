@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="css/style.css">
+<title>Marco de vuelos</title>
+</head>
+<body>
+<main id="app">
+  <canvas id="radar" aria-label="Radar de aviones cercanos"></canvas>
+  <aside id="panel">
+    <div id="badge" class="badge idle">Buscando…</div>
+    <div id="call">--</div>
+    <div id="air">&nbsp;</div>
+    <div id="route">--</div>
+    <dl>
+      <dt>Distancia al centro</dt><dd id="dist">--</dd>
+      <dt>Altitud</dt><dd id="alt">--</dd>
+      <dt>Velocidad</dt><dd id="spd">--</dd>
+      <dt>Modelo</dt><dd id="typ">--</dd>
+    </dl>
+    <footer><span id="stamp">--</span><span id="ver"></span></footer>
+  </aside>
+</main>
+<div id="banner" hidden></div>
+<script>
+(async () => {
+  let v = String(Date.now());
+  try {
+    const r = await fetch('version.json?' + Date.now(), { cache: 'no-store' });
+    const j = await r.json();
+    v = String(j.version);
+    const imports = {};
+    j.modules.forEach(m => {
+      const u = new URL(m, location.href).href;
+      imports[u] = u + '?v=' + v;
+    });
+    const s = document.createElement('script');
+    s.type = 'importmap';
+    s.textContent = JSON.stringify({ imports });
+    document.head.appendChild(s);
+  } catch (e) {}
+  window.__version = v;
+  import(new URL('js/main.js', location.href).href).catch(err => {
+    const b = document.getElementById('banner');
+    b.hidden = false;
+    b.textContent = 'Error al cargar: ' + err.message;
+  });
+})();
+</script>
+</body>
+</html>

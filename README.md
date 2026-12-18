@@ -1,1 +1,56 @@
 # marco-vuelos
+
+Marco digital que muestra en un radar los aviones que pasan cerca de casa (centro: Rivas), con una ficha del avión más cercano. Pensado para una Raspberry Pi con pantalla, y probado primero como web en el iPhone.
+
+## Qué hace (v0.1.0)
+
+- Radar con los aviones reales en un radio de 20 millas náuticas (unos 37 km).
+- Ficha del más cercano: indicativo, aerolínea, ruta, distancia, altitud, velocidad y modelo.
+- Si aparece un avión raro (emergencia 7500/7600/7700 o militar), la ficha se queda con él hasta que sale del radar.
+- El tamaño del avión depende de su altura: los que despegan crecen y los que aterrizan se hacen pequeños. Los aviones en tierra no se dibujan.
+- Si se pierde la conexión, mantiene la última foto y sigue moviendo los aviones por su rumbo y velocidad.
+- Si se agota el límite de peticiones, muestra un mensaje gracioso y reintenta cuando toca.
+
+## Fuentes de datos (gratuitas)
+
+- Posiciones: adsb.fi (`opendata.adsb.fi/api/v2`). Sin clave. Límite público de 1 petición por segundo; uso personal no comercial; pide atribución.
+- Rutas: adsbdb (`api.adsbdb.com/v0/callsign`). Cada ruta se pide una vez y se guarda en el navegador (24 h si existe, 1 h si no). No todos los vuelos tienen ruta.
+
+Se consulta cada 10 segundos.
+
+## Estructura
+
+| Fichero | Función |
+| --- | --- |
+| `index.html` | Página y cargador con control de versión |
+| `version.json` | Versión y lista de módulos (control de caché) |
+| `css/style.css` | Estilos |
+| `js/main.js` | Orquesta consulta, dibujo y panel |
+| `js/config.js` | Centro, radio, frecuencia y fuentes |
+| `js/geo.js` | Proyección a km y avance por rumbo y velocidad |
+| `js/api/flights.js` | Consulta de aviones y estados de error |
+| `js/api/routes.js` | Consulta de rutas con caché |
+| `js/model/aircraft.js` | Normaliza un avión y detecta si es raro |
+| `js/model/store.js` | Guarda aviones, estelas y posiciones estimadas |
+| `js/logic/pick.js` | Elige el avión que se muestra |
+| `js/radar/shapes.js` | Forma del avión |
+| `js/radar/draw.js` | Dibujo del radar |
+| `js/ui/panel.js` | Ficha del avión |
+| `js/ui/banner.js` | Banner de avisos |
+| `js/ui/messages.js` | Textos de avisos |
+
+## Al cambiar código
+
+1. Subir la `version` en `version.json` en cada cambio.
+2. Si se añade un módulo nuevo en `js/`, añadirlo a la lista `modules` de `version.json`.
+3. Actualizar este README.
+
+`index.html`, `manifest.json` y `css/` quedan fuera del control de versión y pueden tardar unos 10 minutos en llegar al iPhone.
+
+## Publicación
+
+GitHub Pages desde la rama `main`, carpeta raíz: https://israelreyes-gif.github.io/marco-vuelos/
+
+## Pendiente
+
+Pantalla táctil con ajustes (unidades, lugar, colores), formas de avión según modelo, seguimiento de un vuelo con avisos de voz, calendario.

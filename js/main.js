@@ -1,0 +1,85 @@
+import { CONFIG } from './config.js';
+import { KM_PER_NM } from './geo.js';
+import { fetchFlights } from './api/flights.js';
+import { getRoute, cachedRoute } from './api/routes.js';
+import { rareReason } from './model/aircraft.js';
+import { createStore } from './model/store.js';
+import { pickShown } from './logic/pick.js';
+import { drawRadar } from './radar/draw.js';
+import { updatePanel } from './ui/panel.js';
+import { showBanner, hideBanner } from './ui/banner.js';
+import { messageFor } from './ui/messages.js';
+
+const R_KM = CONFIG.radiusNm * KM_PER_NM;
+const canvas = document.getElementById('radar');
+const ctx = canvas.getContext('2d');
+const store = createStore(CONFIG);
+let size = 0;
+let lastOk = 0;
+let shownHex = null;
+let route;
+
+document.getElementById('ver').textContent = 'v' + (window.__version || '?');
+
+function resize() {
+  const w = Math.round(canvas.getBoundingClientRect().width);
+  if (!w || w === size) return;
+  size = w;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(w * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+async function poll() {
+  const res = await fetchFlights();
+  let wait = CONFIG.pollMs;
+  if (res.status === 'ok') {
+    store.update(res.aircraft, Date.now());
+    lastOk = Date.now();
+    hideBanner();
+  } else if (res.status === 'limit') {
+    wait = res.retryAfter * 1000;
+    showBanner(messageFor('limit', res.retryAfter));
+  } else if (res.status === 'offline') {
+    wait = 15000;
+    showBanner(messageFor('offline'));
+  } else if (res.status === 'unreachable') {
+    wait = 30000;
+    showBanner(messageFor('unreachable'));
+  } else {
+    wait = 30000;
+    showBanner(messageFor('error', res.code));
+  }
+  setTimeout(poll, wait);
+}
+
+function refreshRoute(shown) {
+  const hex = shown ? shown.ac.hex : null;
+  if (hex === shownHex) return;
+  shownHex = hex;
+  route = undefined;
+  if (!shown) return;
+  const cached = cachedRoute(shown.ac.call);
+  if (cached !== undefined) { route = cached; return; }
+  getRoute(shown.ac.call).then(r => { if (shownHex === hex) route = r; });
+}
+
+function frame() {
+  resize();
+  const now = Date.now();
+  const items = store.positions(now).filter(i => i.d <= R_KM);
+  const shown = pickShown(items);
+  refreshRoute(shown);
+  if (size) drawRadar(ctx, size, items, shown, CONFIG, R_KM);
+  updatePanel({
+    shown,
+    route,
+    rare: shown ? rareReason(shown.ac) : null,
+    age: lastOk ? (now - lastOk) / 1000 : 1e9
+  });
+  requestAnimationFrame(frame);
+}
+
+poll();
+requestAnimationFrame(frame);

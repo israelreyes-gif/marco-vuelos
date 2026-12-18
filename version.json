@@ -1,0 +1,18 @@
+{
+  "version": "0.1.0",
+  "modules": [
+    "js/main.js",
+    "js/config.js",
+    "js/geo.js",
+    "js/api/flights.js",
+    "js/api/routes.js",
+    "js/model/aircraft.js",
+    "js/model/store.js",
+    "js/logic/pick.js",
+    "js/radar/shapes.js",
+    "js/radar/draw.js",
+    "js/ui/panel.js",
+    "js/ui/banner.js",
+    "js/ui/messages.js"
+  ]
+}
