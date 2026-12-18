@@ -2,7 +2,7 @@
 
 Marco digital que muestra en un radar los aviones que pasan cerca de casa (centro: Rivas), con una ficha del avión más cercano. Pensado para una Raspberry Pi con pantalla, y probado primero como web en el iPhone.
 
-## Qué hace (v0.1.1)
+## Qué hace (v0.1.2)
 
 - Radar con los aviones reales en un radio de 20 millas náuticas (unos 37 km).
 - Ficha del más cercano: indicativo, aerolínea, ruta, distancia, altitud, velocidad y modelo.
@@ -13,7 +13,7 @@ Marco digital que muestra en un radar los aviones que pasan cerca de casa (centr
 
 ## Fuentes de datos (gratuitas)
 
-- Posiciones: adsb.fi (`opendata.adsb.fi/api/v2`). Sin clave. Límite público de 1 petición por segundo; uso personal no comercial; pide atribución.
+- Posiciones: adsb.fi (`opendata.adsb.fi/api/v2`), a través del proxy propio en Netlify (ruta `/vuelos`), porque adsb.fi no permite CORS desde el navegador. Sin clave. Límite público de 1 petición por segundo; uso personal no comercial; pide atribución.
 - Rutas: adsbdb (`api.adsbdb.com/v0/callsign`). Cada ruta se pide una vez y se guarda en el navegador (24 h si existe, 1 h si no). No todos los vuelos tienen ruta.
 
 Se consulta cada 10 segundos.
@@ -38,6 +38,7 @@ Se consulta cada 10 segundos.
 | `js/ui/panel.js` | Ficha del avión |
 | `js/ui/banner.js` | Banner de avisos |
 | `js/ui/messages.js` | Textos de avisos |
+| `js/ui/lock.js` | Bloquea scroll, zoom, pellizco y rebote |
 
 ## Al cambiar código
 

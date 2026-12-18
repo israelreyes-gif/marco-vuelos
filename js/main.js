@@ -1,3 +1,4 @@
+import './ui/lock.js';
 import { CONFIG } from './config.js';
 import { KM_PER_NM } from './geo.js';
 import { fetchFlights } from './api/flights.js';

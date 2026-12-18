@@ -1,5 +1,5 @@
 {
-  "version": "0.1.1",
+  "version": "0.1.2",
   "modules": [
     "js/main.js",
     "js/config.js",
@@ -13,6 +13,7 @@
     "js/radar/draw.js",
     "js/ui/panel.js",
     "js/ui/banner.js",
-    "js/ui/messages.js"
+    "js/ui/messages.js",
+    "js/ui/lock.js"
   ]
 }
