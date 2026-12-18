@@ -2,7 +2,7 @@
 
 Marco digital que muestra en un radar los aviones que pasan cerca de casa (centro: Rivas), con una ficha del avión más cercano. Pensado para una Raspberry Pi con pantalla, y probado primero como web en el iPhone.
 
-## Qué hace (v0.1.2)
+## Qué hace (v0.1.3)
 
 - Radar con los aviones reales en un radio de 20 millas náuticas (unos 37 km).
 - Ficha del más cercano: indicativo, aerolínea, ruta, distancia, altitud, velocidad y modelo.
@@ -39,6 +39,9 @@ Se consulta cada 10 segundos.
 | `js/ui/banner.js` | Banner de avisos |
 | `js/ui/messages.js` | Textos de avisos |
 | `js/ui/lock.js` | Bloquea scroll, zoom, pellizco y rebote |
+| `js/pwa/register.js` | Registra el service worker |
+| `sw.js` | Service worker: red primero y, sin red, última copia guardada |
+| `manifest.json` e `icons/` | Datos e iconos para instalarla como app |
 
 ## Al cambiar código
 
@@ -47,6 +50,12 @@ Se consulta cada 10 segundos.
 3. Actualizar este README.
 
 `index.html`, `manifest.json` y `css/` quedan fuera del control de versión y pueden tardar unos 10 minutos en llegar al iPhone.
+
+## Instalar en el iPhone
+
+Abrir la dirección en Safari, pulsar Compartir y elegir "Añadir a pantalla de inicio". Se abre a pantalla completa y, sin conexión, arranca con la última copia guardada de la app (los aviones necesitan conexión).
+
+El service worker pide siempre la versión nueva a la red y solo usa la copia guardada si no hay conexión, así que el sistema de `version.json` sigue valiendo igual.
 
 ## Publicación
 
