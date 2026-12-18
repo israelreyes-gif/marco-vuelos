@@ -51,7 +51,7 @@ export function drawRadar(ctx, size, items, shown, cfg, rKm, facingDeg = 0, them
 
   ctx.fillStyle = COL.txt;
   ctx.font = `${Math.max(10, 11 * u)}px sans-serif`;
-  ctx.fillText('20 km', c + 20 * k - 36 * u, c - 4);
+  ctx.fillText('20 km', 10, size - 10);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   [['N', 0, 1], ['E', 1, 0], ['S', 0, -1], ['O', -1, 0]].forEach(([t, dx, dy]) => {
