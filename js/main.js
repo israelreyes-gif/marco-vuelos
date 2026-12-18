@@ -9,6 +9,8 @@ import { createStore } from './model/store.js';
 import { pickShown } from './logic/pick.js';
 import { retryDelay } from './logic/retry.js';
 import { drawRadar } from './radar/draw.js';
+import { createCompass, compassSupported } from './logic/compass.js';
+import { createCompassButton } from './ui/compassButton.js';
 import { updatePanel } from './ui/panel.js';
 import { showBanner, hideBanner } from './ui/banner.js';
 import { messageFor } from './ui/messages.js';
@@ -25,6 +27,19 @@ let route;
 document.getElementById('ver').textContent = 'v' + (window.__version || '?');
 const distLabel = document.getElementById('distLabel');
 if (distLabel) distLabel.textContent = 'Distancia a ' + CONFIG.place;
+
+const compass = createCompass();
+const COMPASS_MSG = {
+  denied: 'Sin permiso de brújula. Ajustes › Safari › Movimiento y orientación.',
+  nosensor: 'Este dispositivo no tiene brújula.'
+};
+const compassBtn = compassSupported()
+  ? createCompassButton(async () => {
+    if (compass.isOn()) { compass.disable(); return { on: false }; }
+    const r = await compass.enable();
+    return r === 'ok' ? { on: true } : { on: false, msg: COMPASS_MSG[r] };
+  })
+  : null;
 
 function resize() {
   const w = Math.round(canvas.getBoundingClientRect().width);
@@ -89,7 +104,12 @@ function frame() {
   const items = store.positions(now).filter(i => i.d <= R_KM);
   const shown = pickShown(items);
   refreshRoute(shown);
-  if (size) drawRadar(ctx, size, items, shown, CONFIG, R_KM);
+  const facing = compass.tick();
+  if (compassBtn) {
+    compassBtn.place(canvas.getBoundingClientRect());
+    compassBtn.update(facing);
+  }
+  if (size) drawRadar(ctx, size, items, shown, CONFIG, R_KM, facing);
   updatePanel({
     shown,
     route,

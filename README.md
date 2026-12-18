@@ -2,12 +2,13 @@
 
 Marco digital que muestra en un radar los aviones que pasan cerca de casa (centro: Rivas), con una ficha del avión más cercano. Pensado para una Raspberry Pi con pantalla, y probado primero como web en el iPhone.
 
-## Qué hace (v0.2.0)
+## Qué hace (v0.3.0)
 
 - Radar con los aviones reales en un radio de 20 millas náuticas (unos 37 km).
 - Ficha del más cercano: indicativo, aerolínea, ruta, distancia al lugar configurado (Rivas), altitud, velocidad y modelo.
 - Si aparece un avión raro (emergencia 7500/7600/7700 o militar), la ficha se queda con él hasta que sale del radar.
 - Ocho siluetas según el tipo: jet grande, jet regional, pesado, turbohélice, avioneta, helicóptero, planeador y caza. Se eligen por la categoría del avión y por su código de modelo; sin dato sale jet grande. Un caza solo se reconoce por modelo conocido o por categoría de alto rendimiento si es militar.
+- Brújula opcional (botón en la esquina del radar): el radar gira para que lo que tienes delante del móvil quede arriba, con N, E, S y O marcados. Todo sigue en su posición real; solo cambia qué dirección queda arriba. Al desactivarla vuelve a norte arriba. iOS pide un permiso con un toque al activarla. Sin sensor (por ejemplo en la Raspberry) el botón no sale y el radar queda con el norte arriba.
 - El tamaño del avión depende de su altura: los que despegan crecen y los que aterrizan se hacen pequeños. Los aviones en tierra no se dibujan.
 - Tras un fallo reintenta cada vez más tarde (4, 8, 16 y 30 s) y, en cuanto vuelve la red o se vuelve a abrir la app, consulta al instante.
 - Si se pierde la conexión (comprobada con una petición real, porque el iPhone no siempre avisa), mantiene la última foto y sigue moviendo los aviones por su rumbo y velocidad.
@@ -40,7 +41,9 @@ Se consulta cada 10 segundos.
 | `js/logic/retry.js` | Espera entre reintentos tras un fallo (4, 8, 16 y 30 s) |
 | `js/radar/shapeDefs.js` | Dibujos de las 8 siluetas |
 | `js/radar/shapes.js` | Dibuja la silueta que toca |
-| `js/radar/draw.js` | Dibujo del radar |
+| `js/radar/draw.js` | Dibujo del radar (con giro según el rumbo) |
+| `js/logic/compass.js` | Lee la brújula del móvil y suaviza el rumbo |
+| `js/ui/compassButton.js` | Botón de brújula y su aviso |
 | `js/ui/panel.js` | Ficha del avión |
 | `js/ui/banner.js` | Banner de avisos |
 | `js/ui/messages.js` | Textos de avisos |
@@ -69,4 +72,4 @@ GitHub Pages desde la rama `main`, carpeta raíz: https://israelreyes-gif.github
 
 ## Pendiente
 
-Pantalla táctil con ajustes (unidades, lugar, colores), formas de avión según modelo, seguimiento de un vuelo con avisos de voz, calendario.
+Pantalla táctil con ajustes (unidades, lugar, colores, orientación fija del radar para la pantalla de la Raspberry), seguimiento de un vuelo con avisos de voz, calendario.
