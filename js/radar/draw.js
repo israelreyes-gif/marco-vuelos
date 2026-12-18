@@ -1,4 +1,5 @@
-import { drawJet } from './shapes.js';
+import { drawShape } from './shapes.js';
+import { kindOf } from '../logic/kind.js';
 import { rareReason } from '../model/aircraft.js';
 import { makeProjector } from '../geo.js';
 
@@ -74,7 +75,7 @@ export function drawRadar(ctx, size, items, shown, cfg, rKm) {
     ctx.save();
     ctx.translate(px(it.x), py(it.y));
     ctx.rotate(it.ac.track * Math.PI / 180);
-    drawJet(ctx, color, s);
+    drawShape(ctx, kindOf(it.ac), color, s);
     ctx.restore();
     if (isShown || rare) {
       ctx.fillStyle = color;
