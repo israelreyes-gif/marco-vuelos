@@ -1,5 +1,5 @@
 {
-  "version": "0.5.0",
+  "version": "0.6.0",
   "modules": [
     "js/main.js",
     "js/config.js",
@@ -26,6 +26,11 @@
     "js/ui/settingsPanel.js",
     "js/ui/settingsButton.js",
     "js/logic/liveCompass.js",
-    "js/ui/compassButton.js"
+    "js/ui/compassButton.js",
+    "js/settings/places.js",
+    "js/logic/sun.js",
+    "js/ui/theme.js",
+    "js/radar/palette.js",
+    "js/ui/chipField.js"
   ]
 }

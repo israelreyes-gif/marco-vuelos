@@ -2,13 +2,15 @@
 
 Marco digital que muestra en un radar los aviones que pasan cerca de casa (centro: Rivas), con una ficha del avión más cercano. Pensado para una Raspberry Pi con pantalla, y probado primero como web en el iPhone.
 
-## Qué hace (v0.5.0)
+## Qué hace (v0.6.0)
 
 - Radar con los aviones reales en un radio de 20 millas náuticas (unos 37 km).
 - Ficha del más cercano: indicativo, aerolínea, ruta, distancia al lugar configurado (Rivas), altitud, velocidad y modelo.
 - Si aparece un avión raro (emergencia 7500/7600/7700 o militar), la ficha se queda con él hasta que sale del radar.
 - Ocho siluetas según el tipo: jet grande, jet regional, pesado, turbohélice, avioneta, helicóptero, planeador y caza. Se eligen por la categoría del avión y por su código de modelo; sin dato sale jet grande. Un caza solo se reconoce por modelo conocido o por categoría de alto rendimiento si es militar.
 - Brújula en vivo (botón en la esquina superior izquierda del radar, solo en dispositivos con sensor): el radar gira según hacia dónde mira el móvil. Al apagarla vuelve suavemente a la orientación guardada en los ajustes. iOS pide permiso con un toque al activarla.
+- Lugar: Rivas, Barcelona o Londres (centro del radar y aeropuerto de referencia). Cambiarlo recarga la app. Los lugares y sus coordenadas están en `js/settings/places.js`.
+- Modo de pantalla: oscuro, claro o dinámico. El dinámico es claro entre el amanecer y el atardecer del lugar elegido y oscuro el resto; se calcula con las coordenadas del lugar, sin red ni ubicación del dispositivo, y se reevalúa cada minuto. En modo claro, en el iPhone queda una franja oscura bajo la barra de estado para que se lea la hora.
 - Ajustes (engranaje en la esquina superior derecha del radar): orientación de la ventana, es decir, hacia dónde miras al asomarte. Esa dirección queda arriba en el radar, con N, E, S y O marcados, y todo sigue en su posición real. Se elige entre 8 direcciones o en grados. Si el dispositivo tiene brújula (iPhone), la primera vez se rellena sola y hay un botón para medirla de nuevo; si no la tiene (Raspberry), se elige a mano. Se guarda en cada dispositivo. Sin ajustar, el norte queda arriba.
 - El tamaño del avión depende de su altura: los que despegan crecen y los que aterrizan se hacen pequeños. Los aviones en tierra no se dibujan.
 - Tras un fallo reintenta cada vez más tarde (4, 8, 16 y 30 s) y, en cuanto vuelve la red o se vuelve a abrir la app, consulta al instante.
@@ -47,6 +49,11 @@ Se consulta cada 10 segundos.
 | `js/logic/liveCompass.js` | Brújula en vivo con giro suavizado |
 | `js/ui/compassButton.js` | Botón de brújula con aguja |
 | `js/settings/settings.js` | Guarda y lee los ajustes del dispositivo |
+| `js/settings/places.js` | Lugares con sus coordenadas y aeropuerto |
+| `js/logic/sun.js` | Altura del sol: día o noche según coordenadas y hora |
+| `js/ui/theme.js` | Aplica modo oscuro, claro o dinámico |
+| `js/radar/palette.js` | Colores del radar en cada modo |
+| `js/ui/chipField.js` | Campo de botones (lugar, modo de pantalla) |
 | `js/ui/settingsButton.js` | Botón de ajustes |
 | `js/ui/settingsPanel.js` | Pantalla de ajustes |
 | `js/ui/orientationField.js` | Campo de orientación de la ventana |
@@ -78,4 +85,4 @@ GitHub Pages desde la rama `main`, carpeta raíz: https://israelreyes-gif.github
 
 ## Pendiente
 
-Más ajustes (unidades, lugar, colores), seguimiento de un vuelo con avisos de voz, calendario.
+Más ajustes (unidades, colores de los aviones), seguimiento de un vuelo con avisos de voz, calendario.

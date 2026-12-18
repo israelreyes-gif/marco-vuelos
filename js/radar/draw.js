@@ -2,16 +2,8 @@ import { drawShape } from './shapes.js';
 import { kindOf } from '../logic/kind.js';
 import { rareReason } from '../model/aircraft.js';
 import { makeProjector } from '../geo.js';
+import { paletteFor } from './palette.js';
 
-const COL = {
-  ring: '#2a3855',
-  axis: '#1c2740',
-  txt: '#8fa3c4',
-  plane: '#e6edf7',
-  sel: '#5ab0ff',
-  rare: '#ffb020',
-  home: '#ff5c5c'
-};
 
 function sizeForAlt(alt) {
   return 0.3 + 0.7 * Math.min(Math.max(alt, 0), 8000) / 8000;
@@ -32,7 +24,8 @@ function drawTrail(ctx, it, P, color) {
   ctx.globalAlpha = 1;
 }
 
-export function drawRadar(ctx, size, items, shown, cfg, rKm, facingDeg = 0) {
+export function drawRadar(ctx, size, items, shown, cfg, rKm, facingDeg = 0, theme = 'dark') {
+  const COL = paletteFor(theme);
   const c = size / 2;
   const k = (size / 2 - 8) / rKm;
   const u = size / 440;
@@ -63,9 +56,9 @@ export function drawRadar(ctx, size, items, shown, cfg, rKm, facingDeg = 0) {
   ctx.textBaseline = 'middle';
   [['N', 0, 1], ['E', 1, 0], ['S', 0, -1], ['O', -1, 0]].forEach(([t, dx, dy]) => {
     const p = P(dx * rKm * 0.93, dy * rKm * 0.93);
-    ctx.fillStyle = '#0f182b';
+    ctx.fillStyle = COL.bg;
     ctx.beginPath(); ctx.arc(p.X, p.Y, 8 * u, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = t === 'N' ? '#ff8a8a' : COL.txt;
+    ctx.fillStyle = t === 'N' ? COL.north : COL.txt;
     ctx.fillText(t, p.X, p.Y);
   });
   ctx.textAlign = 'left';

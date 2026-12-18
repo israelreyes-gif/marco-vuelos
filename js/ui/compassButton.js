@@ -2,7 +2,7 @@
 const NEEDLE =
   '<svg viewBox="0 0 24 24" width="22" height="22"><g id="needle">' +
   '<path d="M12 3l3.5 9h-7z" fill="#ff5c5c"/><path d="M12 21l-3.5-9h7z" fill="#8fa3c4"/>' +
-  '</g><circle cx="12" cy="12" r="1.6" fill="#0f182b"/></svg>';
+  '</g><circle cx="12" cy="12" r="1.6" style="fill:var(--card)"/></svg>';
 
 export function createCompassButton(onToggle) {
   const btn = document.createElement('button');

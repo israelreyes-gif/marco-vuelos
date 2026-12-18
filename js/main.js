@@ -9,7 +9,8 @@ import { createStore } from './model/store.js';
 import { pickShown } from './logic/pick.js';
 import { retryDelay } from './logic/retry.js';
 import { drawRadar } from './radar/draw.js';
-import { getOrientation } from './settings/settings.js';
+import { getOrientation, getTheme } from './settings/settings.js';
+import { applyTheme, currentTheme } from './ui/theme.js';
 import { createCompass } from './logic/liveCompass.js';
 import { compassSupported } from './logic/compass.js';
 import { createCompassButton } from './ui/compassButton.js';
@@ -33,6 +34,7 @@ const distLabel = document.getElementById('distLabel');
 if (distLabel) distLabel.textContent = 'Distancia a ' + CONFIG.place;
 
 let orientation = getOrientation();
+applyTheme(getTheme(), CONFIG.lat, CONFIG.lon);
 const compass = createCompass(orientation);
 const COMPASS_MSG = {
   denied: 'Sin permiso de brújula. Ajustes › Safari › Movimiento y orientación.',
@@ -45,7 +47,11 @@ const compassBtn = compassSupported()
     return r === 'ok' ? { on: true } : { on: false, msg: COMPASS_MSG[r] };
   })
   : null;
-const settingsBtn = createSettingsButton(() => openSettings(deg => { orientation = deg; }));
+const settingsBtn = createSettingsButton(() => openSettings(r => {
+  if (r.placeChanged) { location.reload(); return; }
+  orientation = r.orientation;
+  applyTheme(r.theme, CONFIG.lat, CONFIG.lon);
+}));
 
 function resize() {
   const w = Math.round(canvas.getBoundingClientRect().width);
@@ -117,7 +123,7 @@ function frame() {
     compassBtn.place(rect);
     compassBtn.update(facing);
   }
-  if (size) drawRadar(ctx, size, items, shown, CONFIG, R_KM, facing);
+  if (size) drawRadar(ctx, size, items, shown, CONFIG, R_KM, facing, currentTheme());
   updatePanel({
     shown,
     route,

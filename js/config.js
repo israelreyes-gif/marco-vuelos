@@ -1,10 +1,15 @@
+import { getPlaceId } from './settings/settings.js';
+import { placeById } from './settings/places.js';
+
+const place = placeById(getPlaceId());
+
 export const CONFIG = {
-  place: 'Rivas',
-  lat: 40.33,
-  lon: -3.52,
+  place: place.name,
+  lat: place.lat,
+  lon: place.lon,
   radiusNm: 20,
   pollMs: 10000,
   flightsBase: 'https://israelreyes-proxy.netlify.app/vuelos/api/v2',
   routesBase: 'https://api.adsbdb.com/v0/callsign',
-  markers: [{ name: 'Barajas', lat: 40.472, lon: -3.563 }]
+  markers: place.markers
 };

@@ -4,7 +4,11 @@ const stop = e => e.preventDefault();
   document.addEventListener(n, stop, { passive: false });
 });
 ['touchmove', 'wheel', 'dblclick', 'contextmenu'].forEach(n => {
-  document.addEventListener(n, stop, { passive: false });
+  document.addEventListener(n, e => {
+    // Los ajustes pueden desplazarse si no caben en pantalla.
+    if (n !== 'dblclick' && n !== 'contextmenu' && e.target.closest && e.target.closest('#settings .card')) return;
+    e.preventDefault();
+  }, { passive: false });
 });
 
 let lastTap = 0;

@@ -30,3 +30,14 @@ export function getOrientation() {
 export function hasOrientation() {
   return typeof loadSettings().orientation === 'number';
 }
+
+export function getPlaceId() {
+  const p = loadSettings().place;
+  return typeof p === 'string' ? p : 'rivas';
+}
+
+// 'dark' | 'light' | 'auto' (auto = claro de día y oscuro de noche en el lugar elegido)
+export function getTheme() {
+  const t = loadSettings().theme;
+  return t === 'light' || t === 'auto' ? t : 'dark';
+}
