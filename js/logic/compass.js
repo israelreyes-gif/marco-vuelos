@@ -1,7 +1,7 @@
 // Mide una vez hacia dónde mira el móvil (grados, 0 = norte). No gira nada en vivo.
-const norm = d => ((d % 360) + 360) % 360;
+export const norm = d => ((d % 360) + 360) % 360;
 
-const screenAngle = () =>
+export const screenAngle = () =>
   (screen.orientation && typeof screen.orientation.angle === 'number')
     ? screen.orientation.angle
     : (window.orientation || 0);
@@ -10,7 +10,7 @@ export function compassSupported() {
   return 'DeviceOrientationEvent' in window && navigator.maxTouchPoints > 0;
 }
 
-function headingOf(e) {
+export function headingOf(e) {
   if (typeof e.webkitCompassHeading === 'number') return e.webkitCompassHeading;
   if (e.absolute && typeof e.alpha === 'number') return 360 - e.alpha;
   return null;
