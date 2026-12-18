@@ -10,6 +10,7 @@ const stop = e => e.preventDefault();
 let lastTap = 0;
 document.addEventListener('touchend', e => {
   const now = Date.now();
+  if (e.target.closest && e.target.closest('#settings')) { lastTap = 0; return; }
   if (now - lastTap < 350) e.preventDefault();
   lastTap = now;
 }, { passive: false });

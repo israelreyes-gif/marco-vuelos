@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "modules": [
     "js/main.js",
     "js/config.js",
@@ -21,6 +21,9 @@
     "js/ui/lock.js",
     "js/pwa/register.js",
     "js/logic/compass.js",
-    "js/ui/compassButton.js"
+    "js/settings/settings.js",
+    "js/ui/orientationField.js",
+    "js/ui/settingsPanel.js",
+    "js/ui/settingsButton.js"
   ]
 }

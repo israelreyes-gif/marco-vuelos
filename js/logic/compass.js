@@ -1,6 +1,5 @@
-// Brújula: da el rumbo hacia el que mira el móvil (grados, 0 = norte), suavizado.
+// Mide una vez hacia dónde mira el móvil (grados, 0 = norte). No gira nada en vivo.
 const norm = d => ((d % 360) + 360) % 360;
-const diff = (a, b) => ((a - b + 540) % 360) - 180;
 
 const screenAngle = () =>
   (screen.orientation && typeof screen.orientation.angle === 'number')
@@ -11,54 +10,35 @@ export function compassSupported() {
   return 'DeviceOrientationEvent' in window && navigator.maxTouchPoints > 0;
 }
 
-export function createCompass() {
-  let on = false;
-  let raw = null;
-  let cur = 0;
+function headingOf(e) {
+  if (typeof e.webkitCompassHeading === 'number') return e.webkitCompassHeading;
+  if (e.absolute && typeof e.alpha === 'number') return 360 - e.alpha;
+  return null;
+}
 
-  function onEvent(e) {
-    let h = null;
-    if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;
-    else if (e.absolute && typeof e.alpha === 'number') h = 360 - e.alpha;
-    if (h !== null) raw = norm(h + screenAngle());
-  }
-
-  function listen(add) {
-    const f = add ? 'addEventListener' : 'removeEventListener';
-    window[f]('deviceorientation', onEvent, true);
-    window[f]('deviceorientationabsolute', onEvent, true);
-  }
-
-  async function enable() {
-    const D = window.DeviceOrientationEvent;
-    try {
-      if (D && typeof D.requestPermission === 'function') {
-        if ((await D.requestPermission()) !== 'granted') return 'denied';
-      }
-    } catch (e) {
-      return 'denied';
+// Debe llamarse desde un toque (iOS exige gesto para dar permiso).
+// Devuelve { deg } o { error: 'denied' | 'nosensor' }.
+export async function measureHeading() {
+  const D = window.DeviceOrientationEvent;
+  try {
+    if (D && typeof D.requestPermission === 'function') {
+      if ((await D.requestPermission()) !== 'granted') return { error: 'denied' };
     }
-    raw = null;
-    listen(true);
-    for (let i = 0; i < 20 && raw === null; i++) await new Promise(r => setTimeout(r, 100));
-    if (raw === null) { listen(false); return 'nosensor'; }
-    on = true;
-    return 'ok';
+  } catch (e) {
+    return { error: 'denied' };
   }
-
-  function disable() {
-    listen(false);
-    on = false;
-    raw = null;
-  }
-
-  // Se llama en cada fotograma: acerca el giro mostrado al rumbo real.
-  function tick() {
-    const target = on && raw !== null ? raw : 0;
-    const d = diff(target, cur);
-    cur = Math.abs(d) < 0.05 ? target : norm(cur + d * 0.08);
-    return cur;
-  }
-
-  return { enable, disable, tick, isOn: () => on };
+  const samples = [];
+  const onEvent = e => {
+    const h = headingOf(e);
+    if (h !== null) samples.push(norm(h + screenAngle()));
+  };
+  window.addEventListener('deviceorientation', onEvent, true);
+  window.addEventListener('deviceorientationabsolute', onEvent, true);
+  await new Promise(r => setTimeout(r, 1500));
+  window.removeEventListener('deviceorientation', onEvent, true);
+  window.removeEventListener('deviceorientationabsolute', onEvent, true);
+  if (!samples.length) return { error: 'nosensor' };
+  const s = samples.reduce((a, d) => a + Math.sin(d * Math.PI / 180), 0);
+  const c = samples.reduce((a, d) => a + Math.cos(d * Math.PI / 180), 0);
+  return { deg: Math.round(norm(Math.atan2(s, c) * 180 / Math.PI)) % 360 };
 }
