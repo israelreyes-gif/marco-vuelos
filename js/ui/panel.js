@@ -1,3 +1,5 @@
+import { getUnits, fmtDist, fmtAlt, fmtSpd } from '../logic/units.js';
+
 const IDS = ['badge', 'call', 'air', 'route', 'dist', 'alt', 'spd', 'typ', 'stamp'];
 const el = {};
 const last = {};
@@ -23,7 +25,7 @@ function routeText(route) {
 }
 
 export function updatePanel(view) {
-  const nf = new Intl.NumberFormat('es-ES');
+  const un = getUnits();
   set('stamp', view.age < 1000 ? 'Datos de hace ' + Math.round(view.age) + ' s' : 'Sin datos todavía');
   const s = view.shown;
   if (!s) {
@@ -39,8 +41,8 @@ export function updatePanel(view) {
   set('call', s.ac.call || s.ac.reg || s.ac.hex);
   set('air', view.route && view.route.airline ? view.route.airline : '');
   set('route', routeText(view.route));
-  set('dist', (Math.round(s.d * 10) / 10).toLocaleString('es-ES') + ' km');
-  set('alt', nf.format(Math.round(s.ac.alt / 25) * 25) + ' ft');
-  set('spd', nf.format(Math.round(s.ac.gs)) + ' kt');
+  set('dist', fmtDist(s.d, un.dist));
+  set('alt', fmtAlt(s.ac.alt, un.alt));
+  set('spd', fmtSpd(s.ac.gs, un.spd));
   set('typ', s.ac.model || '--');
 }

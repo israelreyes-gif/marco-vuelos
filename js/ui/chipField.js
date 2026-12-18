@@ -4,6 +4,7 @@ export function createChipField(title, hint, options, initial) {
   el.className = 'field';
   el.innerHTML = '<h3></h3><p class="hint"></p><div class="chips c3"></div>';
   el.querySelector('h3').textContent = title;
+  el.querySelector('.chips').className = 'chips c' + options.length;
   const p = el.querySelector('.hint');
   p.textContent = hint;
   p.hidden = !hint;

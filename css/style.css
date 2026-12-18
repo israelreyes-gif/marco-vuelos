@@ -298,3 +298,6 @@ footer {
 #picker .row button { width: 100%; text-align: center; }
 #picker .attrib { font-size: 11px; color: var(--faint); margin-top: 10px; }
 #settings button.place { width: 100%; text-align: left; margin-bottom: 4px; }
+
+#settings .chips.c2 { grid-template-columns: repeat(2, 1fr); }
+#settings .field h3 + .chips { margin-top: 6px; }

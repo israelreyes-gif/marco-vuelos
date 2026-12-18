@@ -1,6 +1,7 @@
 import { drawShape } from './shapes.js';
 import { kindOf } from '../logic/kind.js';
 import { rareReason } from '../model/aircraft.js';
+import { getUnits, ringsFor } from '../logic/units.js';
 import { makeProjector } from '../geo.js';
 import { paletteFor } from './palette.js';
 
@@ -39,7 +40,8 @@ export function drawRadar(ctx, size, items, shown, cfg, rKm, facingDeg = 0, them
   ctx.clearRect(0, 0, size, size);
   ctx.lineWidth = 1;
   ctx.strokeStyle = COL.ring;
-  [10, 20, rKm].forEach(r => { ctx.beginPath(); ctx.arc(c, c, r * k, 0, Math.PI * 2); ctx.stroke(); });
+  const scale = ringsFor(getUnits().dist, rKm);
+  [...scale.rings, rKm].forEach(r => { ctx.beginPath(); ctx.arc(c, c, r * k, 0, Math.PI * 2); ctx.stroke(); });
   ctx.strokeStyle = COL.axis;
   ctx.beginPath();
   [[0, -rKm, 0, rKm], [-rKm, 0, rKm, 0]].forEach(l => {
@@ -51,7 +53,7 @@ export function drawRadar(ctx, size, items, shown, cfg, rKm, facingDeg = 0, them
 
   ctx.fillStyle = COL.txt;
   ctx.font = `${Math.max(10, 11 * u)}px sans-serif`;
-  ctx.fillText('20 km', 10, size - 10);
+  ctx.fillText(scale.label, 10, size - 10);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   [['N', 0, 1], ['E', 1, 0], ['S', 0, -1], ['O', -1, 0]].forEach(([t, dx, dy]) => {
@@ -71,7 +73,7 @@ export function drawRadar(ctx, size, items, shown, cfg, rKm, facingDeg = 0, them
   const centerW = ctx.measureText(cfg.place || '').width;
   const taken = [
     { x: c + 4 * u, y: c - fs / 2, w: centerW + 12 * u, h: fs * 1.4 },
-    { x: 4, y: size - 10 - fs, w: ctx.measureText('20 km').width + 12, h: fs * 1.4 }
+    { x: 4, y: size - 10 - fs, w: ctx.measureText(scale.label).width + 12, h: fs * 1.4 }
   ];
   const free = b => b.x >= 2 && b.x + b.w <= size - 2 && !taken.some(t => b.x < t.x + t.w && t.x < b.x + b.w && b.y < t.y + t.h && t.y < b.y + b.h);
   (cfg.markers || []).slice().sort((a, b) => b.type - a.type).forEach(m => {
