@@ -65,12 +65,23 @@ export function drawRadar(ctx, size, items, shown, cfg, rKm, facingDeg = 0, them
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = COL.txt;
 
-  (cfg.markers || []).forEach(m => {
+  // Aeropuertos: los grandes primero. Cada nombre se pone solo si no pisa a otro ya escrito.
+  const taken = [];
+  const fs = Math.max(10, 11 * u);
+  (cfg.markers || []).slice().sort((a, b) => b.type - a.type).forEach(m => {
     const p = project(m.lat, m.lon);
-    ctx.strokeStyle = COL.txt;
     const q = P(p.x, p.y);
-    ctx.strokeRect(q.X - 3, q.Y - 3, 6, 6);
-    ctx.fillText(m.name, q.X + 8, q.Y + 4);
+    const h = [2.5, 3.5, 5][m.type] * u;
+    ctx.strokeStyle = COL.txt;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(q.X - h, q.Y - h, 2 * h, 2 * h);
+    const w = ctx.measureText(m.name).width;
+    const box = { x: q.X + h + 3 * u, y: q.Y - fs / 2, w: w + 4 * u, h: fs };
+    const clash = taken.some(t => box.x < t.x + t.w && t.x < box.x + box.w && box.y < t.y + t.h && t.y < box.y + box.h);
+    if (!clash) {
+      taken.push(box);
+      ctx.fillText(m.name, q.X + h + 5 * u, q.Y + 4 * u);
+    }
   });
 
   const ordered = items.slice().sort((a, b) => (a === shown) - (b === shown));

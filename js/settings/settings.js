@@ -33,7 +33,7 @@ export function hasOrientation() {
   return typeof loadSettings().orientation === 'number';
 }
 
-// Lugar guardado: { name, sub, lat, lon, markers }. Acepta el formato antiguo (solo el id).
+// Lugar guardado: { name, sub, lat, lon }. Acepta el formato antiguo (solo el id).
 export function getPlace() {
   const p = loadSettings().place;
   if (p && typeof p === 'object' && p.name && typeof p.lat === 'number' && typeof p.lon === 'number') return p;

@@ -2,14 +2,15 @@
 
 Marco digital que muestra en un radar los aviones que pasan cerca de casa (centro: Rivas), con una ficha del avión más cercano. Pensado para una Raspberry Pi con pantalla, y probado primero como web en el iPhone.
 
-## Qué hace (v0.7.0)
+## Qué hace (v0.8.0)
 
 - Radar con los aviones reales en un radio de 20 millas náuticas (unos 37 km).
 - Ficha del más cercano: indicativo, aerolínea, ruta, distancia al lugar configurado, altitud, velocidad y modelo.
 - Si aparece un avión raro (emergencia 7500/7600/7700 o militar), la ficha se queda con él hasta que sale del radar.
 - Ocho siluetas según el tipo: jet grande, jet regional, pesado, turbohélice, avioneta, helicóptero, planeador y caza. Se eligen por la categoría del avión y por su código de modelo; sin dato sale jet grande. Un caza solo se reconoce por modelo conocido o por categoría de alto rendimiento si es militar.
 - Brújula en vivo (botón en la esquina superior izquierda del radar, solo en dispositivos con sensor): el radar gira según hacia dónde mira el móvil. Al apagarla vuelve suavemente a la orientación guardada en los ajustes. iOS pide permiso con un toque al activarla.
-- Lugar: buscador con las ciudades de más de 50.000 habitantes, las capitales y todos los países del mundo (datos de GeoNames), o elección por país y ciudad con desplegables, sin teclado (pensado para la pantalla táctil de la Raspberry). Al elegir un país el radar se centra en su capital (o ciudad principal). Rivas (Barajas), Barcelona (El Prat) y Londres (Heathrow) llevan además su aeropuerto de referencia; el resto de lugares, de momento, no. Cambiarlo recarga la app. Los datos están en `data/places.json` y se cargan solo al abrir el selector. Ojo: la cobertura ADS-B es menor en algunas zonas (partes de África y Asia), donde el radar puede salir vacío.
+- Lugar: buscador con las ciudades de más de 50.000 habitantes, las capitales y todos los países del mundo (datos de GeoNames), o elección por país y ciudad con desplegables, sin teclado (pensado para la pantalla táctil de la Raspberry). Al elegir un país el radar se centra en su capital (o ciudad principal). Cambiarlo recarga la app. Los datos están en `data/places.json` y se cargan solo al abrir el selector. Ojo: la cobertura ADS-B es menor en algunas zonas (partes de África y Asia), donde el radar puede salir vacío.
+- Aeropuertos: el radar dibuja todos los aeropuertos que caen dentro de su alcance, en cualquier lugar del mundo y sin trato especial para ninguno (grandes con el cuadrado mayor, pequeños con el menor; sin helipuertos ni cerrados). Los nombres más pequeños se omiten si pisan a otro ya escrito. Datos de OurAirports (dominio público) repartidos en casillas de 5 x 5 grados en `data/airports/`; solo se descargan las casillas que toca el radar.
 - Modo de pantalla: oscuro, claro o dinámico. El dinámico es claro entre el amanecer y el atardecer del lugar elegido y oscuro el resto; se calcula con las coordenadas del lugar, sin red ni ubicación del dispositivo, y se reevalúa cada minuto. En modo claro, en el iPhone queda una franja oscura bajo la barra de estado para que se lea la hora.
 - Ajustes (engranaje en la esquina superior derecha del radar): orientación de la ventana, es decir, hacia dónde miras al asomarte. Esa dirección queda arriba en el radar, con N, E, S y O marcados, y todo sigue en su posición real. Se elige entre 8 direcciones o en grados. Si el dispositivo tiene brújula (iPhone), la primera vez se rellena sola y hay un botón para medirla de nuevo; si no la tiene (Raspberry), se elige a mano. Se guarda en cada dispositivo. Sin ajustar, el norte queda arriba.
 - El tamaño del avión depende de su altura: los que despegan crecen y los que aterrizan se hacen pequeños. Los aviones en tierra no se dibujan.
@@ -49,11 +50,13 @@ Se consulta cada 10 segundos.
 | `js/logic/liveCompass.js` | Brújula en vivo con giro suavizado |
 | `js/ui/compassButton.js` | Botón de brújula con aguja |
 | `js/settings/settings.js` | Guarda y lee los ajustes del dispositivo |
-| `js/settings/places.js` | Lugares destacados con aeropuerto de referencia |
+| `js/settings/places.js` | Lugares antiguos (Rivas, Barcelona, Londres) solo para convertir ajustes guardados con id |
 | `js/logic/sun.js` | Altura del sol: día o noche según coordenadas y hora |
 | `js/ui/theme.js` | Aplica modo oscuro, claro o dinámico |
 | `js/radar/palette.js` | Colores del radar en cada modo |
 | `data/places.json` | Países y ciudades (GeoNames, CC BY 4.0), generado a partir de `all-the-cities` |
+| `data/airports/*.json` | Aeropuertos por casillas de 5 grados (OurAirports), generados con un script a partir de `airports.csv` |
+| `js/logic/airports.js` | Carga de los aeropuertos cercanos al lugar elegido |
 | `js/logic/placeSearch.js` | Búsqueda sin acentos y listados por país |
 | `js/ui/placePicker.js` | Ventana de elección de lugar (buscador y desplegables) |
 | `js/ui/placeField.js` | Campo «Lugar» de los ajustes |
@@ -94,3 +97,4 @@ Más ajustes (unidades, colores de los aviones), seguimiento de un vuelo con avi
 ## Créditos
 
 Datos de ciudades y países: [GeoNames](https://www.geonames.org/), licencia CC BY 4.0.
+Datos de aeropuertos: [OurAirports](https://ourairports.com/data/), dominio público.

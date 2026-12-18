@@ -1,8 +1,6 @@
 // Búsqueda de lugares en data/places.json (ciudades de más de 50.000 habitantes, capitales y países).
 // Formato: { c: [[código, nombre del país, índice de su ciudad principal]],
 //            p: [[nombre, índice de país, lat, lon, habitantes, esCapital, nombre en español]] }
-import { builtinNear } from '../settings/places.js';
-
 let loading = null;
 
 export const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -46,9 +44,7 @@ export function search(d, query, limit = 25) {
 
 export function placeOf(d, i) {
   const p = d.p[i];
-  const base = { name: p[6] || p[0], sub: d.c[p[1]][1], lat: p[2], lon: p[3] };
-  const b = builtinNear(p[2], p[3]);
-  return b ? { name: b.name, sub: b.sub, lat: b.lat, lon: b.lon, markers: b.markers } : base;
+  return { name: p[6] || p[0], sub: d.c[p[1]][1], lat: p[2], lon: p[3] };
 }
 
 export const countryPlace = (d, ci) => placeOf(d, d.c[ci][2]);

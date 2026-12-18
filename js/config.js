@@ -10,5 +10,5 @@ export const CONFIG = {
   pollMs: 10000,
   flightsBase: 'https://israelreyes-proxy.netlify.app/vuelos/api/v2',
   routesBase: 'https://api.adsbdb.com/v0/callsign',
-  markers: place.markers || []
+  markers: [] // aeropuertos cercanos; se rellenan al arrancar (js/logic/airports.js)
 };
