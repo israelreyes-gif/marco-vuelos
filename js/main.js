@@ -22,6 +22,8 @@ let shownHex = null;
 let route;
 
 document.getElementById('ver').textContent = 'v' + (window.__version || '?');
+const distLabel = document.getElementById('distLabel');
+if (distLabel) distLabel.textContent = 'Distancia a ' + CONFIG.place;
 
 function resize() {
   const w = Math.round(canvas.getBoundingClientRect().width);

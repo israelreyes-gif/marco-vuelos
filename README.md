@@ -2,10 +2,10 @@
 
 Marco digital que muestra en un radar los aviones que pasan cerca de casa (centro: Rivas), con una ficha del avión más cercano. Pensado para una Raspberry Pi con pantalla, y probado primero como web en el iPhone.
 
-## Qué hace (v0.1.3)
+## Qué hace (v0.1.4)
 
 - Radar con los aviones reales en un radio de 20 millas náuticas (unos 37 km).
-- Ficha del más cercano: indicativo, aerolínea, ruta, distancia, altitud, velocidad y modelo.
+- Ficha del más cercano: indicativo, aerolínea, ruta, distancia al lugar configurado (Rivas), altitud, velocidad y modelo.
 - Si aparece un avión raro (emergencia 7500/7600/7700 o militar), la ficha se queda con él hasta que sale del radar.
 - El tamaño del avión depende de su altura: los que despegan crecen y los que aterrizan se hacen pequeños. Los aviones en tierra no se dibujan.
 - Si se pierde la conexión, mantiene la última foto y sigue moviendo los aviones por su rumbo y velocidad.
