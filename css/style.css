@@ -242,3 +242,59 @@ footer {
   background: #0b1220;
   z-index: 20;
 }
+
+#picker.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 11;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--overlay);
+}
+#picker .card {
+  width: min(100%, 420px);
+  max-height: 100%;
+  overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+}
+#picker h2 { font-size: 18px; margin-bottom: 10px; }
+#picker h3 { font-size: 14px; margin: 12px 0 6px; }
+#picker input, #picker select {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  color: var(--text);
+  background: var(--radar-bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px 10px;
+  margin-bottom: 8px;
+  -webkit-user-select: text;
+  user-select: text;
+}
+#picker .results { display: grid; gap: 4px; max-height: 32vh; overflow-y: auto; touch-action: pan-y; margin-bottom: 4px; }
+#picker .results button, #picker .row button {
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  color: var(--text);
+  background: var(--btn);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px 10px;
+  touch-action: manipulation;
+}
+#picker .results span { color: var(--muted); font-size: 12px; }
+#picker .hint, #picker .msg { font-size: 12px; color: var(--muted); }
+#picker .msg { color: var(--warn-fg); margin: 6px 0; }
+#picker .msg[hidden] { display: none; }
+#picker .row { margin-top: 6px; }
+#picker .row button { width: 100%; text-align: center; }
+#picker .attrib { font-size: 11px; color: var(--faint); margin-top: 10px; }
+#settings button.place { width: 100%; text-align: left; margin-bottom: 4px; }

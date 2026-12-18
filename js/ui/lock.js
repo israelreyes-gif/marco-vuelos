@@ -6,7 +6,7 @@ const stop = e => e.preventDefault();
 ['touchmove', 'wheel', 'dblclick', 'contextmenu'].forEach(n => {
   document.addEventListener(n, e => {
     // Los ajustes pueden desplazarse si no caben en pantalla.
-    if (n !== 'dblclick' && n !== 'contextmenu' && e.target.closest && e.target.closest('#settings .card')) return;
+    if (n !== 'dblclick' && n !== 'contextmenu' && e.target.closest && e.target.closest('#settings .card, #picker .card')) return;
     e.preventDefault();
   }, { passive: false });
 });
@@ -14,7 +14,7 @@ const stop = e => e.preventDefault();
 let lastTap = 0;
 document.addEventListener('touchend', e => {
   const now = Date.now();
-  if (e.target.closest && e.target.closest('#settings')) { lastTap = 0; return; }
+  if (e.target.closest && e.target.closest('#settings, #picker')) { lastTap = 0; return; }
   if (now - lastTap < 350) e.preventDefault();
   lastTap = now;
 }, { passive: false });

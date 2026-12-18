@@ -1,3 +1,5 @@
+import { placeById } from './places.js';
+
 // Ajustes guardados en este dispositivo.
 const KEY = 'mv_settings_v1';
 
@@ -31,9 +33,11 @@ export function hasOrientation() {
   return typeof loadSettings().orientation === 'number';
 }
 
-export function getPlaceId() {
+// Lugar guardado: { name, sub, lat, lon, markers }. Acepta el formato antiguo (solo el id).
+export function getPlace() {
   const p = loadSettings().place;
-  return typeof p === 'string' ? p : 'rivas';
+  if (p && typeof p === 'object' && p.name && typeof p.lat === 'number' && typeof p.lon === 'number') return p;
+  return placeById(typeof p === 'string' ? p : 'rivas');
 }
 
 // 'dark' | 'light' | 'auto' (auto = claro de día y oscuro de noche en el lugar elegido)

@@ -1,5 +1,5 @@
 {
-  "version": "0.6.1",
+  "version": "0.7.0",
   "modules": [
     "js/main.js",
     "js/config.js",
@@ -31,6 +31,9 @@
     "js/logic/sun.js",
     "js/ui/theme.js",
     "js/radar/palette.js",
-    "js/ui/chipField.js"
+    "js/ui/chipField.js",
+    "js/logic/placeSearch.js",
+    "js/ui/placePicker.js",
+    "js/ui/placeField.js"
   ]
 }

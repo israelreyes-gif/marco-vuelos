@@ -1,7 +1,6 @@
-import { getPlaceId } from './settings/settings.js';
-import { placeById } from './settings/places.js';
+import { getPlace } from './settings/settings.js';
 
-const place = placeById(getPlaceId());
+const place = getPlace();
 
 export const CONFIG = {
   place: place.name,
@@ -11,5 +10,5 @@ export const CONFIG = {
   pollMs: 10000,
   flightsBase: 'https://israelreyes-proxy.netlify.app/vuelos/api/v2',
   routesBase: 'https://api.adsbdb.com/v0/callsign',
-  markers: place.markers
+  markers: place.markers || []
 };

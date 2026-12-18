@@ -1,8 +1,8 @@
 // Pantalla de ajustes: lugar, modo de pantalla y orientación de la ventana.
 import { createChipField } from './chipField.js';
+import { createPlaceField } from './placeField.js';
 import { createOrientationField } from './orientationField.js';
-import { getOrientation, hasOrientation, saveSettings, getPlaceId, getTheme } from '../settings/settings.js';
-import { PLACES } from '../settings/places.js';
+import { getOrientation, hasOrientation, saveSettings, getPlace, getTheme } from '../settings/settings.js';
 
 const THEMES = [['Oscuro', 'dark'], ['Claro', 'light'], ['Dinámico', 'auto']];
 
@@ -12,8 +12,7 @@ export function openSettings(onSave) {
   const card = document.createElement('div');
   card.className = 'card';
   card.innerHTML = '<h2>Ajustes</h2>';
-  const place = createChipField('Lugar', 'Centro del radar. Cambiarlo recarga la app.',
-    PLACES.map(p => [p.name, p.id]), getPlaceId());
+  const place = createPlaceField(getPlace());
   const theme = createChipField('Modo de pantalla',
     'Dinámico: claro de día y oscuro de noche, según el amanecer y el atardecer del lugar.',
     THEMES, getTheme());
@@ -30,8 +29,10 @@ export function openSettings(onSave) {
   const close = () => wrap.remove();
   row.querySelector('.cancel').addEventListener('click', close);
   row.querySelector('.save').addEventListener('click', () => {
-    const placeChanged = place.get() !== getPlaceId();
-    saveSettings({ place: place.get(), theme: theme.get(), orientation: orient.get() });
+    const cur = getPlace();
+    const picked = place.get();
+    const placeChanged = picked.lat !== cur.lat || picked.lon !== cur.lon;
+    saveSettings({ place: picked, theme: theme.get(), orientation: orient.get() });
     onSave({ orientation: orient.get(), theme: theme.get(), placeChanged });
     close();
   });
