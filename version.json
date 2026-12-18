@@ -1,5 +1,5 @@
 {
-  "version": "0.1.5",
+  "version": "0.1.6",
   "modules": [
     "js/main.js",
     "js/config.js",
@@ -10,6 +10,7 @@
     "js/model/aircraft.js",
     "js/model/store.js",
     "js/logic/pick.js",
+    "js/logic/retry.js",
     "js/radar/shapes.js",
     "js/radar/draw.js",
     "js/ui/panel.js",

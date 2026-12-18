@@ -7,6 +7,7 @@ import { getRoute, cachedRoute } from './api/routes.js';
 import { rareReason } from './model/aircraft.js';
 import { createStore } from './model/store.js';
 import { pickShown } from './logic/pick.js';
+import { retryDelay } from './logic/retry.js';
 import { drawRadar } from './radar/draw.js';
 import { updatePanel } from './ui/panel.js';
 import { showBanner, hideBanner } from './ui/banner.js';
@@ -35,28 +36,41 @@ function resize() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
+let pollTimer = null;
+let busy = false;
+let fails = 0;
+
 async function poll() {
+  busy = true;
   const res = await fetchFlights();
   let wait = CONFIG.pollMs;
   if (res.status === 'ok') {
+    fails = 0;
     store.update(res.aircraft, Date.now());
     lastOk = Date.now();
     hideBanner();
   } else if (res.status === 'limit') {
     wait = res.retryAfter * 1000;
     showBanner(messageFor('limit', res.retryAfter));
-  } else if (res.status === 'offline') {
-    wait = 15000;
-    showBanner(messageFor('offline'));
-  } else if (res.status === 'unreachable') {
-    wait = 30000;
-    showBanner(messageFor('unreachable'));
   } else {
-    wait = 30000;
-    showBanner(messageFor('error', res.code));
+    fails += 1;
+    wait = retryDelay(fails);
+    showBanner(messageFor(res.status, res.code));
   }
-  setTimeout(poll, wait);
+  busy = false;
+  pollTimer = setTimeout(poll, wait);
 }
+
+function pollNow() {
+  if (busy) return;
+  clearTimeout(pollTimer);
+  poll();
+}
+
+window.addEventListener('online', pollNow);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && fails > 0) pollNow();
+});
 
 function refreshRoute(shown) {
   const hex = shown ? shown.ac.hex : null;
