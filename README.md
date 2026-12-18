@@ -2,13 +2,13 @@
 
 Marco digital que muestra en un radar los aviones que pasan cerca de casa (centro: Rivas), con una ficha del avión más cercano. Pensado para una Raspberry Pi con pantalla, y probado primero como web en el iPhone.
 
-## Qué hace (v0.1.4)
+## Qué hace (v0.1.5)
 
 - Radar con los aviones reales en un radio de 20 millas náuticas (unos 37 km).
 - Ficha del más cercano: indicativo, aerolínea, ruta, distancia al lugar configurado (Rivas), altitud, velocidad y modelo.
 - Si aparece un avión raro (emergencia 7500/7600/7700 o militar), la ficha se queda con él hasta que sale del radar.
 - El tamaño del avión depende de su altura: los que despegan crecen y los que aterrizan se hacen pequeños. Los aviones en tierra no se dibujan.
-- Si se pierde la conexión, mantiene la última foto y sigue moviendo los aviones por su rumbo y velocidad.
+- Si se pierde la conexión (comprobada con una petición real, porque el iPhone no siempre avisa), mantiene la última foto y sigue moviendo los aviones por su rumbo y velocidad.
 - Si se agota el límite de peticiones, muestra un mensaje gracioso y reintenta cuando toca.
 
 ## Fuentes de datos (gratuitas)
@@ -30,6 +30,7 @@ Se consulta cada 10 segundos.
 | `js/geo.js` | Proyección a km y avance por rumbo y velocidad |
 | `js/api/flights.js` | Consulta de aviones y estados de error |
 | `js/api/routes.js` | Consulta de rutas con caché |
+| `js/api/probe.js` | Comprueba si hay internet de verdad |
 | `js/model/aircraft.js` | Normaliza un avión y detecta si es raro |
 | `js/model/store.js` | Guarda aviones, estelas y posiciones estimadas |
 | `js/logic/pick.js` | Elige el avión que se muestra |

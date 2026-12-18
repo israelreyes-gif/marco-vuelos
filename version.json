@@ -1,11 +1,12 @@
 {
-  "version": "0.1.4",
+  "version": "0.1.5",
   "modules": [
     "js/main.js",
     "js/config.js",
     "js/geo.js",
     "js/api/flights.js",
     "js/api/routes.js",
+    "js/api/probe.js",
     "js/model/aircraft.js",
     "js/model/store.js",
     "js/logic/pick.js",

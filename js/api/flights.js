@@ -1,4 +1,5 @@
 import { CONFIG } from '../config.js';
+import { hasInternet } from './probe.js';
 
 export async function fetchFlights() {
   const url = `${CONFIG.flightsBase}/lat/${CONFIG.lat}/lon/${CONFIG.lon}/dist/${CONFIG.radiusNm}`;
@@ -13,7 +14,7 @@ export async function fetchFlights() {
     const j = await r.json();
     return { status: 'ok', aircraft: j.aircraft || j.ac || [] };
   } catch (e) {
-    return { status: navigator.onLine === false ? 'offline' : 'unreachable' };
+    return { status: (await hasInternet()) ? 'unreachable' : 'offline' };
   } finally {
     clearTimeout(timer);
   }
