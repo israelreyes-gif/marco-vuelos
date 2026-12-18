@@ -85,6 +85,6 @@ footer {
     grid-template-rows: minmax(0, 1fr);
     align-items: center;
   }
-  #radar { height: calc(100vh - 28px); width: auto; max-width: 62vw; }
+  #radar { width: min(calc(100vh - 28px), 62vw); height: auto; aspect-ratio: 1; }
   #panel { height: calc(100vh - 28px); }
 }
