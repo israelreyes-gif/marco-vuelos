@@ -65,9 +65,15 @@ export function drawRadar(ctx, size, items, shown, cfg, rKm, facingDeg = 0, them
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = COL.txt;
 
-  // Aeropuertos: los grandes primero. Cada nombre se pone solo si no pisa a otro ya escrito.
-  const taken = [];
+  // Aeropuertos: los grandes primero. Cada nombre se pone a la derecha del cuadrado (o a la izquierda
+  // si no cabe) y solo si no se sale del radar ni pisa otro nombre ya escrito.
   const fs = Math.max(10, 11 * u);
+  const centerW = ctx.measureText(cfg.place || '').width;
+  const taken = [
+    { x: c + 4 * u, y: c - fs / 2, w: centerW + 12 * u, h: fs * 1.4 },
+    { x: 4, y: size - 10 - fs, w: ctx.measureText('20 km').width + 12, h: fs * 1.4 }
+  ];
+  const free = b => b.x >= 2 && b.x + b.w <= size - 2 && !taken.some(t => b.x < t.x + t.w && t.x < b.x + b.w && b.y < t.y + t.h && t.y < b.y + b.h);
   (cfg.markers || []).slice().sort((a, b) => b.type - a.type).forEach(m => {
     const p = project(m.lat, m.lon);
     const q = P(p.x, p.y);
@@ -75,13 +81,17 @@ export function drawRadar(ctx, size, items, shown, cfg, rKm, facingDeg = 0, them
     ctx.strokeStyle = COL.txt;
     ctx.lineWidth = 1;
     ctx.strokeRect(q.X - h, q.Y - h, 2 * h, 2 * h);
-    const w = ctx.measureText(m.name).width;
-    const box = { x: q.X + h + 3 * u, y: q.Y - fs / 2, w: w + 4 * u, h: fs };
-    const clash = taken.some(t => box.x < t.x + t.w && t.x < box.x + box.w && box.y < t.y + t.h && t.y < box.y + box.h);
-    if (!clash) {
-      taken.push(box);
-      ctx.fillText(m.name, q.X + h + 5 * u, q.Y + 4 * u);
-    }
+    const w = ctx.measureText(m.name).width + 4 * u;
+    const right = { x: q.X + h + 3 * u, y: q.Y - fs / 2, w, h: fs, left: false };
+    const left = { x: q.X - h - 3 * u - w, y: q.Y - fs / 2, w, h: fs, left: true };
+    const box = [right, left].find(free);
+    if (!box) return;
+    taken.push(box);
+    ctx.save();
+    ctx.globalAlpha = 0.75;
+    ctx.textAlign = box.left ? 'right' : 'left';
+    ctx.fillText(m.name, box.left ? box.x + box.w - 2 * u : box.x + 2 * u, q.Y + 4 * u);
+    ctx.restore();
   });
 
   const ordered = items.slice().sort((a, b) => (a === shown) - (b === shown));
