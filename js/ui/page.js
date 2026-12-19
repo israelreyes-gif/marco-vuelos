@@ -13,11 +13,13 @@ function setBehind(inert) {
 window.addEventListener('popstate', () => {
   if (!pages.length) return;
   // Con un selector o el buscador de vuelo encima, «atrás» no cierra la pantalla de debajo.
-  if (document.querySelector('#picker, #flightBox')) { history.pushState({ mvPage: pages.length }, ''); return; }
-  pages[pages.length - 1].remove();
+  const top = pages[pages.length - 1];
+  if (top.isLocked() || document.querySelector('#picker, #flightBox')) { history.pushState({ mvPage: pages.length }, ''); return; }
+  top.remove();
 });
 
-export function openPage({ id, title, onClose }) {
+// locked: no se puede cerrar hasta llamar a unlock() (el asistente de la primera vez).
+export function openPage({ id, title, onClose, locked = false }) {
   const wrap = document.createElement('div');
   wrap.id = id;
   wrap.className = 'page';
@@ -42,9 +44,17 @@ export function openPage({ id, title, onClose }) {
   document.body.append(wrap);
 
   let gone = false;
+  let lock = locked;
+  back.hidden = lock;
   let release = () => {};
   const api = {
     wrap, body, foot,
+    isLocked: () => lock,
+    unlock() { lock = false; back.hidden = false; },
+    setTitle(t, focus) {
+      h2.textContent = t;
+      if (focus) { h2.tabIndex = -1; h2.focus({ preventScroll: true }); }
+    },
     showFoot() { foot.hidden = false; },
     remove() {
       if (gone) return;
@@ -58,7 +68,7 @@ export function openPage({ id, title, onClose }) {
     },
     // Cierra por el historial (así queda limpio); si el navegador no avisa, cierra igualmente.
     close() {
-      if (gone) return;
+      if (gone || lock) return;
       if (pages[pages.length - 1] !== api) { api.remove(); return; }
       history.back();
       setTimeout(api.remove, 400);

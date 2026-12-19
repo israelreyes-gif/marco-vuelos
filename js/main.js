@@ -11,10 +11,11 @@ import { pickShown } from './logic/pick.js';
 import { retryDelay } from './logic/retry.js';
 import { drawRadar } from './radar/draw.js';
 import { loadAirports } from './logic/airports.js';
-import { getOrientation, getTheme } from './settings/settings.js';
+import { getOrientation, getTheme, isOnboarded } from './settings/settings.js';
 import { applyTheme, currentTheme } from './ui/theme.js';
 import { createSettingsButton } from './ui/settingsButton.js';
 import { openSettings } from './ui/settingsPanel.js';
+import { openWizard } from './ui/wizard.js';
 import { updatePanel } from './ui/panel.js';
 import { showBanner, hideBanner } from './ui/banner.js';
 import { messageFor, resetMessages } from './ui/messages.js';
@@ -55,11 +56,12 @@ if (distLabel) distLabel.textContent = 'Distancia a ' + CONFIG.place;
 
 let orientation = getOrientation();
 applyTheme(getTheme(), CONFIG.lat, CONFIG.lon);
-const settingsBtn = createSettingsButton(() => openSettings(r => {
+const applySaved = r => {
   if (r.placeChanged) { location.reload(); return; }
   orientation = r.orientation;
   applyTheme(r.theme, CONFIG.lat, CONFIG.lon);
-}));
+};
+const settingsBtn = createSettingsButton(() => openSettings(applySaved));
 
 function resize() {
   const w = Math.round(canvas.getBoundingClientRect().width);
@@ -241,3 +243,6 @@ startUpdater(() => !follow.active() && !document.querySelector('.page, #picker, 
 
 poll();
 requestAnimationFrame(frame);
+
+// La primera vez en este dispositivo: bienvenida y ajustes paso a paso.
+if (!isOnboarded()) openWizard({ firstRun: true, onSave: applySaved });

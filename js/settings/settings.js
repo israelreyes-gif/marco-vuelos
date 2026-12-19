@@ -41,3 +41,8 @@ export function getTheme() {
   const t = loadSettings().theme;
   return t === 'light' || t === 'auto' ? t : 'dark';
 }
+
+// ¿Ya se ha hecho el asistente de la primera vez en este dispositivo?
+export function isOnboarded() {
+  return loadSettings().onboarded === true;
+}
