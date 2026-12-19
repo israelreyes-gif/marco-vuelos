@@ -453,3 +453,10 @@ footer { align-items: center; }
 #settings .row button.prev { min-width: 88px; }
 #settings .welcome .art { display: block; width: 100%; max-width: 340px; height: auto; margin: 4px auto 12px; }
 #settings .welcome h3 { font-size: 16px; text-transform: none; letter-spacing: 0; color: var(--text); }
+
+/* Asistente: contenido centrado en vertical y pie sin franja de otro color */
+.pageFoot { background: var(--bg); }
+.wizard .pageBody { display: flex; flex-direction: column; }
+.wizard .pageBody > :first-child { margin-top: auto; }
+.wizard .pageBody > :last-child, #settings.wizard .pageBody > :last-child { margin-bottom: auto; }
+.wizard .pageBody .stepNo { margin-bottom: 12px; }
