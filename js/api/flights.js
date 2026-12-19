@@ -1,13 +1,26 @@
 import { CONFIG } from '../config.js';
 import { hasInternet } from './probe.js';
 
+// La fuente solo admite 1 petición por segundo: todas pasan por aquí con 1,1 s de separación.
+let gate = Promise.resolve();
+let lastAt = 0;
+function slot() {
+  gate = gate.then(async () => {
+    const w = lastAt + 1100 - Date.now();
+    if (w > 0) await new Promise(r => setTimeout(r, w));
+    lastAt = Date.now();
+  });
+  return gate;
+}
+
 async function request(path) {
+  await slot();
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 8000);
   try {
     const r = await fetch(CONFIG.flightsBase + path, { signal: ctl.signal, cache: 'no-store' });
     if (r.status === 429) {
-      return { status: 'limit', retryAfter: Number(r.headers.get('Retry-After')) || 60 };
+      return { status: 'limit', retryAfter: Number(r.headers.get('Retry-After')) || 15 };
     }
     if (!r.ok) return { status: 'error', code: r.status };
     const j = await r.json();
