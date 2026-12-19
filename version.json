@@ -1,5 +1,5 @@
 {
-  "version": "0.20.1",
+  "version": "0.21.0",
   "modules": [
     "js/main.js",
     "js/api/findFlight.js",
@@ -55,6 +55,7 @@
     "js/ui/dialog.js",
     "js/ui/page.js",
     "js/ui/aboutPanel.js",
-    "js/ui/aboutText.js"
+    "js/ui/aboutText.js",
+    "js/ui/aboutArt.js"
   ]
 }

@@ -438,3 +438,6 @@ footer { align-items: center; }
 #about details p { font-size: 15px; line-height: 1.5; color: var(--muted); margin: 10px 0 0; }
 #about details p:last-child { margin-bottom: 16px; }
 #about .aboutVer { margin-top: 20px; }
+
+#about .art { display: block; width: 100%; max-width: 380px; height: auto; margin: 12px auto 4px; font-family: inherit; }
+#about details .art + p { margin-top: 8px; }
