@@ -24,6 +24,12 @@ function line(cls, text) {
 function pic(e, kind, now) {
   const box = document.createElement('div');
   box.className = 'pic';
+  if (e && isRecent(e, now)) {
+    const band = document.createElement('span');
+    band.className = 'band';
+    band.textContent = 'Reciente';
+    box.append(band);
+  }
   const credit = document.createElement('span');
   credit.className = 'credit';
   if (e && e.photo && photoFresh(e, now)) {
@@ -36,7 +42,7 @@ function pic(e, kind, now) {
     img.alt = '';
     img.loading = 'lazy';
     img.referrerPolicy = 'origin';
-    img.addEventListener('error', () => { box.replaceChildren(silhouette(kind, false)); credit.textContent = ''; });
+    img.addEventListener('error', () => { a.replaceWith(silhouette(kind, false)); credit.textContent = ''; });
     a.append(img);
     box.append(a);
     credit.textContent = 'Foto: ' + e.photo.by;
@@ -45,6 +51,9 @@ function pic(e, kind, now) {
   }
   return { box, credit };
 }
+
+const RECENT_MS = 24 * 3600 * 1000;
+export const isRecent = (e, now) => now - e.last < RECENT_MS;
 
 const when = t => new Date(t).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
 const times = n => n === 1 ? '1 vez' : n + ' veces';

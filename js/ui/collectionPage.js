@@ -1,14 +1,23 @@
 // Pantalla «Colección»: pestañas Aviones y Aerolíneas con lo descubierto y lo que falta.
 import { openPage } from './page.js';
-import { modelCard, airlineRow } from './collectionCards.js';
+import { modelCard, airlineRow, isRecent } from './collectionCards.js';
 import { modelCatalog } from '../collection/models.js';
 import { airlineCatalog, knownAirline } from '../collection/airlines.js';
 import { fillPhotos } from '../collection/photos.js';
 
 const MAX_PHOTOS = 40;
 
-function sorted(found) {
-  return Object.keys(found).sort((a, b) => found[b].n - found[a].n || found[b].last - found[a].last);
+// Primero los vistos en las últimas 24 h (el más reciente arriba) y después todo por orden alfabético.
+function sorted(found, nameOf, now) {
+  const label = c => (found[c].name || nameOf(c) || c);
+  const recent = Object.keys(found).filter(c => isRecent(found[c], now)).sort((a, b) => found[b].last - found[a].last);
+  const rest = Object.keys(found).filter(c => !isRecent(found[c], now))
+    .sort((a, b) => label(a).localeCompare(label(b), 'es', { sensitivity: 'base' }));
+  return recent.concat(rest);
+}
+
+function alphabetical(list) {
+  return list.slice().sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
 }
 
 export function openCollection(store) {
@@ -49,15 +58,15 @@ export function openCollection(store) {
     if (tab === 'models') {
       const cat = modelCatalog();
       const names = new Map(cat.map(c => [c.code, c.name]));
-      sorted(m).forEach(code => frag.append(modelCard(code, m[code], names.get(code), now)));
-      cat.filter(c => !m[c.code]).forEach(c => { missing += 1; frag.append(modelCard(c.code, null, c.name, now)); });
+      sorted(m, c => names.get(c), now).forEach(code => frag.append(modelCard(code, m[code], names.get(code), now)));
+      alphabetical(cat.filter(c => !m[c.code])).forEach(c => { missing += 1; frag.append(modelCard(c.code, null, c.name, now)); });
       list.className = 'cgrid';
     } else {
-      sorted(a).forEach(code => {
+      sorted(a, c => { const k = knownAirline(c); return k && k.name; }, now).forEach(code => {
         const k = knownAirline(code);
         frag.append(airlineRow(code, a[code], k && k.name, k && k.country, now));
       });
-      airlineCatalog().filter(c => !a[c.code]).forEach(c => { missing += 1; frag.append(airlineRow(c.code, null, c.name, c.country, now)); });
+      alphabetical(airlineCatalog().filter(c => !a[c.code])).forEach(c => { missing += 1; frag.append(airlineRow(c.code, null, c.name, c.country, now)); });
       list.className = 'clist';
     }
     const found = Object.keys(tab === 'models' ? m : a).length;
@@ -70,7 +79,7 @@ export function openCollection(store) {
   render();
 
   const todo = [];
-  sorted(store.models()).forEach(code => todo.push({ kind: 'models', code, e: store.models()[code] }));
-  sorted(store.airlines()).forEach(code => todo.push({ kind: 'airlines', code, e: store.airlines()[code] }));
+  sorted(store.models(), () => '', Date.now()).forEach(code => todo.push({ kind: 'models', code, e: store.models()[code] }));
+  sorted(store.airlines(), () => '', Date.now()).forEach(code => todo.push({ kind: 'airlines', code, e: store.airlines()[code] }));
   fillPhotos(todo.slice(0, MAX_PHOTOS), store, Date.now(), () => { if (page.wrap.isConnected) render(); });
 }
