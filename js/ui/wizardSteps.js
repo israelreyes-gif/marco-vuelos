@@ -3,7 +3,7 @@ import { createChipField } from './chipField.js';
 import { createPlaceField } from './placeField.js';
 import { createOrientationField } from './orientationField.js';
 import { createArt } from './aboutArt.js';
-import { openAbout } from './aboutPanel.js';
+import { createAboutSections } from './aboutSections.js';
 import { DIST_OPTIONS, ALT_OPTIONS, SPD_OPTIONS, getUnits } from '../logic/units.js';
 import { PLANE_COLORS, getPlaneColor } from '../radar/planeColors.js';
 import { VOICE_OPTIONS, getVoiceSetting, voiceSupported } from '../logic/voice.js';
@@ -43,16 +43,11 @@ function welcome() {
 function finish(firstRun) {
   const h = document.createElement('h3');
   h.textContent = firstRun ? 'Todo listo' : 'Ayuda y créditos';
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.className = 'ghost place about';
-  b.textContent = 'Ayuda, privacidad y créditos  ›';
-  b.addEventListener('click', openAbout);
   return card(h,
     para(firstRun
       ? 'Pulsa Finalizar para ver tu radar. Todo lo que has elegido se cambia después con el engranaje de arriba a la derecha del radar.'
       : 'Pulsa Guardar para aplicar los cambios.'),
-    b);
+    createAboutSections());
 }
 
 export function buildSteps(ids, firstRun) {

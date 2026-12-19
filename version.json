@@ -1,5 +1,5 @@
 {
-  "version": "0.23.0",
+  "version": "0.23.1",
   "modules": [
     "js/main.js",
     "js/api/findFlight.js",
@@ -54,13 +54,13 @@
     "js/logic/updater.js",
     "js/ui/dialog.js",
     "js/ui/page.js",
-    "js/ui/aboutPanel.js",
     "js/ui/aboutText.js",
     "js/ui/aboutArt.js",
     "js/logic/wizardPlan.js",
     "js/ui/wizard.js",
     "js/ui/wizardSteps.js",
     "js/ui/wizardSave.js",
-    "js/ui/splash.js"
+    "js/ui/splash.js",
+    "js/ui/aboutSections.js"
   ]
 }

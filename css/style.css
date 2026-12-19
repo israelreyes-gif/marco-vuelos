@@ -201,11 +201,11 @@ footer {
 }
 .pageFoot .row { max-width: 640px; margin: 0 auto; }
 #about button { font: inherit; font-size: 14px; color: var(--text); background: var(--btn); border: 1px solid var(--line); border-radius: 8px; }
-#about details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; margin-bottom: 10px; }
-#about summary { font-size: 16px; font-weight: 600; min-height: 48px; display: flex; align-items: center; cursor: pointer; }
-#about details[open] summary { margin-bottom: 4px; }
-#about details p { font-size: 14px; line-height: 1.45; color: var(--text); margin-bottom: 10px; }
-#about .aboutVer { font-size: 12px; color: var(--faint); text-align: center; margin-top: 14px; }
+.aboutList details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; margin-bottom: 10px; }
+.aboutList summary { font-size: 16px; font-weight: 600; min-height: 48px; display: flex; align-items: center; cursor: pointer; }
+.aboutList details[open] summary { margin-bottom: 4px; }
+.aboutList details p { font-size: 14px; line-height: 1.45; color: var(--text); margin-bottom: 10px; }
+.aboutList .aboutVer { font-size: 12px; color: var(--faint); text-align: center; margin-top: 14px; }
 #settings h3 { font-size: 14px; margin-bottom: 4px; }
 #settings .hint { font-size: 12px; color: var(--muted); margin-bottom: 10px; line-height: 1.35; }
 #settings .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
@@ -429,18 +429,18 @@ footer { align-items: center; }
 #settings .row button.cancel { flex: 0 0 auto; padding: 0 18px; background: transparent; border: 0; color: var(--muted); font-weight: 500; }
 #settings .row button.primary { background: var(--accent); border: 0; color: var(--on-accent); }
 
-#about details { border-radius: 16px; padding: 0 16px; margin-bottom: 12px; }
-#about summary { list-style: none; justify-content: space-between; min-height: 56px; font-size: 17px; }
-#about summary::-webkit-details-marker { display: none; }
-#about summary::after { content: '›'; font-size: 24px; font-weight: 400; color: var(--muted); transition: transform 0.15s; }
-#about details[open] summary::after { transform: rotate(90deg); }
-#about details[open] summary { margin-bottom: 6px; border-bottom: 1px solid var(--line); }
-#about details p { font-size: 15px; line-height: 1.5; color: var(--muted); margin: 10px 0 0; }
-#about details p:last-child { margin-bottom: 16px; }
-#about .aboutVer { margin-top: 20px; }
+.aboutList details { border-radius: 16px; padding: 0 16px; margin-bottom: 12px; }
+.aboutList summary { list-style: none; justify-content: space-between; min-height: 56px; font-size: 17px; }
+.aboutList summary::-webkit-details-marker { display: none; }
+.aboutList summary::after { content: '›'; font-size: 24px; font-weight: 400; color: var(--muted); transition: transform 0.15s; }
+.aboutList details[open] summary::after { transform: rotate(90deg); }
+.aboutList details[open] summary { margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+.aboutList details p { font-size: 15px; line-height: 1.5; color: var(--muted); margin: 10px 0 0; }
+.aboutList details p:last-child { margin-bottom: 16px; }
+.aboutList .aboutVer { margin-top: 20px; }
 
-#about .art { display: block; width: 100%; max-width: 380px; height: auto; margin: 12px auto 4px; font-family: inherit; }
-#about details .art + p { margin-top: 8px; }
+.aboutList .art { display: block; width: 100%; max-width: 380px; height: auto; margin: 12px auto 4px; font-family: inherit; }
+.aboutList details .art + p { margin-top: 8px; }
 
 /* Asistente de pasos */
 .stepNo { font-size: 13px; color: var(--muted); margin: 0 2px 10px; }
@@ -475,3 +475,8 @@ footer { align-items: center; }
   #settings .welcome .art { grid-column: 1; grid-row: 2 / span 2; max-height: 38vh; margin: 0 auto; }
   #settings .welcome .hint { grid-column: 2; margin-bottom: 8px; }
 }
+
+/* Ayuda dentro del último paso del asistente */
+#settings .aboutList { margin-top: 12px; }
+#settings .aboutList details { background: var(--btn); }
+#settings .aboutList .aboutVer { margin-top: 10px; }

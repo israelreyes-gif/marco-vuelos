@@ -1,10 +1,10 @@
-// Pantalla «Acerca de y ayuda»: secciones plegables con la ayuda, la privacidad y los créditos.
-import { openPage } from './page.js';
+// Lista plegable de Ayuda, Privacidad y Créditos (se usa en «Acerca de» y dentro del asistente).
 import { ABOUT_SECTIONS } from './aboutText.js';
 import { createArt } from './aboutArt.js';
 
-export function openAbout() {
-  const page = openPage({ id: 'about', title: 'Acerca de y ayuda' });
+export function createAboutSections() {
+  const list = document.createElement('div');
+  list.className = 'aboutList';
   ABOUT_SECTIONS.forEach(sec => {
     const d = document.createElement('details');
     const s = document.createElement('summary');
@@ -20,10 +20,11 @@ export function openAbout() {
       p.textContent = t;
       d.append(p);
     });
-    page.body.append(d);
+    list.append(d);
   });
   const ver = document.createElement('p');
   ver.className = 'aboutVer';
   ver.textContent = 'Marco de vuelos v' + (window.__version || '?');
-  page.body.append(ver);
+  list.append(ver);
+  return list;
 }
