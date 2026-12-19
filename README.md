@@ -2,7 +2,7 @@
 
 Marco digital que muestra en un radar los aviones que pasan cerca de casa (centro: Rivas), con una ficha del avión más cercano. Pensado para una Raspberry Pi con pantalla, y probado primero como web en el iPhone.
 
-## Qué hace (v0.23.1)
+## Qué hace (v0.24.0)
 
 - Radar con los aviones reales en un radio de 20 millas náuticas (unos 37 km).
 - Seguimiento de un vuelo: se toca un avión en el radar (queda seleccionado) y en la ficha, arriba a la derecha, aparece «Seguir este vuelo» (también vale para el más cercano). Al seguir, el avión queda en el centro y el radar se mueve con él, con el resto de vuelos alrededor. Se dibuja la ruta con una línea, el origen (cuadrado hueco) y el destino (cuadrado verde), cada uno con su nombre y su distancia, y tu lugar si cae dentro. El zoom es automático: el alcance sigue a la menor distancia entre origen y destino (mínimo el alcance normal, máximo unos 460 km, lo que cubre la fuente), así que cerca de un aeropuerto se acerca y a mitad de ruta se aleja; pasada la mitad, el origen sale del radar y se dibuja en el borde. La ficha muestra la fase (en tierra, rodando, despegando, subiendo, crucero, descendiendo, aterrizando) en la etiqueta, la distancia a tu lugar con la dirección (N, NE, E…) cuando está fuera de tu radar, y la distancia al destino. Si deja de recibirse el avión, se queda su última posición con «sin señal». «Dejar de seguir» vuelve al modo normal. En este modo no se dibujan los aeropuertos genéricos (solo origen y destino) y los toques en el radar se ignoran. Mientras se sigue, cada consulta pide la zona alrededor del avión (hasta 120 millas náuticas, según el zoom: pedir más trae cientos de aviones lejanos y gasta datos) y, si no sale ahí, una búsqueda directa por su código.
@@ -24,6 +24,7 @@ Marco digital que muestra en un radar los aviones que pasan cerca de casa (centr
 - Si se agota el límite de peticiones, muestra un mensaje gracioso y reintenta cuando toca (el proxy pasa el `Retry-After` de la fuente; la espera máxima es de 5 minutos).
 - Sin red, los aviones se quedan donde les toca a los 3 minutos (no desaparecen) hasta que vuelve la conexión. Si un avión no manda rumbo no se adivina hacia dónde va: se queda quieto. El radar se redibuja unas 15 veces por segundo (basta para aviones y gasta menos batería o menos CPU en la Raspberry).
 - Accesibilidad: las ventanas se anuncian como ventanas, se cierran con Escape (y los de buscar vuelo y lugar también tocando fuera), el foco no se sale de ellas y vuelve al cerrar; los botones de opción dicen cuál está elegido (`aria-pressed`); los campos tienen nombre; el radar tiene descripción para el lector de pantalla; botones táctiles de 44 px; colores con contraste de al menos 4,5:1 en texto (en modo claro y oscuro); márgenes de seguridad también a los lados en horizontal (y en horizontal el margen de arriba y el de abajo son iguales, para que el radar quede centrado; en vertical, el espacio sobrante se reparte arriba y abajo, contando desde debajo de la barra de estado hasta el borde de la pantalla); la ficha puede desplazarse si no cabe. El zoom sigue bloqueado a propósito.
+- Colección (botón de cuadrícula a la izquierda del engranaje): cada modelo de avión (código OACI del tipo) y cada aerolínea (las 3 primeras letras del indicativo, IBE123 = Iberia) que pasa por el radar se apunta en el dispositivo (`mv_collection_v1`) con las veces vistas, la primera y la última vez. Un avión cuenta una vez por visita (si desaparece 30 minutos y vuelve, cuenta otra). Solo se anota con el radar en modo normal (no al seguir un vuelo, que cambia el centro). Dos pestañas, Aviones (cuadrícula) y Aerolíneas (lista), con lo descubierto primero y después los «por descubrir» de un catálogo de los más comunes (`js/collection/models.js` y `airlines.js`; los que no están en el catálogo se apuntan igual). Los raros (militares) salen resaltados. La primera vez que se ve un modelo o una aerolínea sale arriba «¡Nuevo en tu colección!» (de uno en uno, como mucho 3 en cola; no sale con una pantalla abierta). Las aerolíneas fuera del catálogo toman su nombre de la ruta de adsbdb cuando se consulta. Fotos reales de Planespotters (`api.planespotters.net/pub/photos/hex/{hex}`), de uno en uno al abrir la colección: se muestra la foto del primer avión que se vio de ese modelo o aerolínea, con el nombre del fotógrafo a la vista y enlazada a su página, tal como pide su API; las imágenes no se guardan en el dispositivo y la respuesta se guarda 24 h como máximo. Sin foto o sin internet sale la silueta. En la Raspberry funciona igual con internet.
 - Los avisos (sin conexión, límite…) salen dentro de la ficha, encima del pie, y ya no tapan el botón «Buscar vuelo».
 - Pensado para estar siempre encendido: si el dibujo falla sin parar durante un minuto la app se recarga sola (como mucho una vez cada 5 minutos) y un fallo inesperado en una consulta ya no la deja parada. Cada 30 minutos mira si hay versión nueva y se recarga si no se está siguiendo un vuelo ni hay una ventana abierta.
 - Si la consulta de la ruta de un vuelo falla por la red (o tarda más de 8 s) no se guarda como «sin ruta»: se repite al minuto.
@@ -31,8 +32,8 @@ Marco digital que muestra en un radar los aviones que pasan cerca de casa (centr
 ## Privacidad y seguridad
 
 - Sin cuentas ni claves. Los ajustes y la caché de rutas se guardan solo en el navegador del propio aparato (la caché de rutas se limpia sola: caduca y no pasa de 400 entradas).
-- Qué sale del aparato: las coordenadas del lugar elegido y el radio (al proxy de Netlify, que las reenvía a adsb.fi), el indicativo de cada vuelo mostrado (a adsbdb) y una petición vacía a `gstatic.com` para comprobar si hay internet. No se envía nada más ni se usan cookies ni analítica.
-- La página lleva una política de contenido (`Content-Security-Policy` en `index.html`) que solo permite hablar con esos tres servidores y con ella misma, y no envía la dirección de origen (`referrer`). Si algún día se cambia el proxy o se añade otro servicio, hay que actualizar esa línea.
+- Qué sale del aparato: el código de identificación de un avión a Planespotters (solo para su foto en la colección), las coordenadas del lugar elegido y el radio (al proxy de Netlify, que las reenvía a adsb.fi), el indicativo de cada vuelo mostrado (a adsbdb) y una petición vacía a `gstatic.com` para comprobar si hay internet. No se envía nada más ni se usan cookies ni analítica.
+- La página lleva una política de contenido (`Content-Security-Policy` en `index.html`) que solo permite hablar con esos servidores (y cargar imágenes de Planespotters) y con ella misma, y no envía la dirección de origen (`referrer`). Si algún día se cambia el proxy o se añade otro servicio, hay que actualizar esa línea.
 - Todo lo que viene de fuera (nombres de ciudades, rutas, indicativos) se escribe en pantalla como texto, nunca como código, y lo que se teclea se limpia (solo letras y cifras) antes de usarlo en una dirección.
 - El proxy de Netlify (repo `api-proxy`, ruta `/vuelos`) solo acepta GET y solo tres consultas (zona, `hex` e indicativo), no reenvía cabeceras del navegador ni parámetros y guarda cada respuesta 8 s. Solo responde si la consulta trae la cabecera `Origin` de esta web (un navegador la manda siempre; no es una clave, quien la falsee pasa, pero corta el uso casual).
 - Se bloquea el zoom a propósito (pensado para una pantalla fija); a cambio, quien necesite letra grande no puede ampliar.
@@ -41,6 +42,8 @@ Marco digital que muestra en un radar los aviones que pasan cerca de casa (centr
 
 - Posiciones: adsb.fi (`opendata.adsb.fi/api/v2`), a través del proxy propio en Netlify (ruta `/vuelos`), porque adsb.fi no permite CORS desde el navegador. Sin clave. Límite público de 1 petición por segundo; uso personal no comercial; pide atribución.
 - Rutas: adsbdb (`api.adsbdb.com/v0/callsign`); los nombres de ciudad vienen en inglés y se pasan al español con una tabla (`js/logic/cityNames.js`, las que no están se dejan como llegan; se puede ampliar). Cada ruta se pide una vez y se guarda en el navegador (24 h si existe, 1 h si no). No todos los vuelos tienen ruta.
+
+- Fotos: Planespotters (`api.planespotters.net`), gratis y sin clave; uso razonable, con crédito del fotógrafo y sin guardar las imágenes.
 
 Se consulta cada 10 segundos. La ruta incluye las coordenadas de origen y destino (caché `mv_routes_v3`).
 
@@ -106,6 +109,15 @@ Se consulta cada 10 segundos. La ruta incluye las coordenadas de origen y destin
 | `js/logic/wizardPlan.js` | Lista de pasos y nombres de los botones |
 | `js/ui/page.js` | Pantalla completa con cabecera «‹ Volver», cuerpo con scroll y pie; usa el historial para que «atrás» la cierre |
 | `js/ui/aboutSections.js` | Lista plegable de Ayuda, Privacidad y Créditos (en «Acerca de» y dentro del último paso del asistente) |
+| `js/collection/airlines.js` | Aerolíneas conocidas por su código de 3 letras y cómo sacarlo del indicativo del vuelo |
+| `js/collection/models.js` | Modelos de avión habituales con su nombre (los «por descubrir» de la colección) |
+| `js/collection/store.js` | Guarda en el dispositivo la colección: modelos y aerolíneas vistos, veces y fechas |
+| `js/collection/sightings.js` | Anota en la colección los aviones que hay en el radar y avisa de las novedades |
+| `js/collection/photos.js` | Fotos reales de Planespotters (con crédito, sin guardar la imagen, respuesta 24 h) |
+| `js/ui/collectionCards.js` | Fichas de la colección: modelos en cuadrícula y aerolíneas en filas |
+| `js/ui/collectionPage.js` | Pantalla «Colección» con las pestañas Aviones y Aerolíneas |
+| `js/ui/collectionButton.js` | Botón de la colección, a la izquierda del engranaje |
+| `js/ui/toast.js` | Avisos cortos sobre el radar («¡Nuevo en tu colección!») |
 | `js/ui/aboutArt.js` | Ilustraciones SVG de la ayuda, hechas con las siluetas del radar y los colores de la app |
 | `js/ui/aboutText.js` | Textos de ayuda, privacidad y créditos (se editan aquí) |
 | `js/ui/orientationField.js` | Campo de orientación de la ventana |
@@ -145,4 +157,5 @@ Calendario.
 ## Créditos
 
 Datos de ciudades y países: [GeoNames](https://www.geonames.org/), licencia CC BY 4.0.
+Fotos de aviones: [Planespotters.net](https://www.planespotters.net/), de sus autores.
 Datos de aeropuertos: [OurAirports](https://ourairports.com/data/), dominio público.

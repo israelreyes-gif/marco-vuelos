@@ -4,7 +4,7 @@
 import { attachDialog } from './dialog.js';
 
 const pages = [];
-const BEHIND = ['app', 'settingsBtn'];
+const BEHIND = ['app', 'settingsBtn', 'collectionBtn'];
 
 function setBehind(inert) {
   BEHIND.forEach(id => { const el = document.getElementById(id); if (el) el.inert = inert; });

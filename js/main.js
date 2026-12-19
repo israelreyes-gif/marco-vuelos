@@ -31,6 +31,11 @@ import { getUnits } from './logic/units.js';
 import { createAnnouncer } from './logic/announcer.js';
 import { createWatchdog } from './logic/watchdog.js';
 import { startUpdater } from './logic/updater.js';
+import { createCollectionStore } from './collection/store.js';
+import { createSightings } from './collection/sightings.js';
+import { createCollectionButton } from './ui/collectionButton.js';
+import { openCollection } from './ui/collectionPage.js';
+import { toast } from './ui/toast.js';
 
 const R_KM = CONFIG.radiusNm * KM_PER_NM;
 const canvas = document.getElementById('radar');
@@ -39,6 +44,8 @@ const projectHome = makeProjector(CONFIG.lat, CONFIG.lon);
 const store = createStore();
 const follow = createFollowView(R_KM, CONFIG);
 const announcer = createAnnouncer(say);
+const collection = createCollectionStore();
+const sightings = createSightings(collection);
 const followCfg = Object.assign(Object.create(CONFIG), { markers: [] });
 loadAirports(CONFIG.lat, CONFIG.lon, R_KM).then(list => { CONFIG.markers = list; });
 let size = 0;
@@ -63,6 +70,7 @@ const applySaved = r => {
   applyTheme(r.theme, CONFIG.lat, CONFIG.lon);
 };
 const settingsBtn = createSettingsButton(() => openSettings(applySaved));
+const collectionBtn = createCollectionButton(() => openCollection(collection));
 
 function resize() {
   const w = Math.round(canvas.getBoundingClientRect().width);
@@ -126,7 +134,10 @@ document.addEventListener('visibilitychange', () => {
 
 function loadRoute(shown) {
   const hex = shown.ac.hex;
-  getRoute(shown.ac.call).then(r => { if (shownHex === hex) route = r; });
+  getRoute(shown.ac.call).then(r => {
+    if (shownHex === hex) route = r;
+    if (r) sightings.learn(shown.ac.call, r.airline);
+  });
 }
 
 function refreshRoute(shown) {
@@ -177,6 +188,7 @@ function draw() {
   const facing = orientation;
   const rect = canvas.getBoundingClientRect();
   settingsBtn.place(rect);
+  collectionBtn.place(rect);
   const age = lastOk ? (now - lastOk) / 1000 : 1e9;
   let items, shown, rKm, cfg, opts, view;
   if (follow.active()) {
@@ -210,6 +222,12 @@ function draw() {
   } else {
     rKm = R_KM;
     items = store.positions(now, projectHome).filter(i => i.d <= R_KM);
+    const news = sightings.check(items, now);
+    if (!document.querySelector('.page')) {
+      news.forEach(n => toast(n.kind === 'model'
+        ? '¡Nuevo en tu colección: ' + n.name + '!'
+        : '¡Aerolínea nueva en tu colección: ' + n.name + '!'));
+    }
     const sel = selectedHex ? items.find(i => i.ac.hex === selectedHex) : null;
     if (selectedHex && !sel) selectedHex = null;
     shown = sel || pickShown(items);

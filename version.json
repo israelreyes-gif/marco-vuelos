@@ -1,5 +1,5 @@
 {
-  "version": "0.23.1",
+  "version": "0.24.0",
   "modules": [
     "js/main.js",
     "js/api/findFlight.js",
@@ -61,6 +61,15 @@
     "js/ui/wizardSteps.js",
     "js/ui/wizardSave.js",
     "js/ui/splash.js",
-    "js/ui/aboutSections.js"
+    "js/ui/aboutSections.js",
+    "js/collection/airlines.js",
+    "js/collection/models.js",
+    "js/collection/store.js",
+    "js/collection/sightings.js",
+    "js/collection/photos.js",
+    "js/ui/collectionCards.js",
+    "js/ui/collectionPage.js",
+    "js/ui/collectionButton.js",
+    "js/ui/toast.js"
   ]
 }

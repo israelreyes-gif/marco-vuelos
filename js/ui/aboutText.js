@@ -28,6 +28,8 @@ export const ABOUT_SECTIONS = [
       'Tus ajustes y las rutas ya consultadas se guardan solo en este dispositivo.',
       'Para ver los aviones se envían las coordenadas del lugar que has elegido y el alcance a un servidor intermedio propio, que las reenvía a adsb.fi. No se envía tu ubicación real: la app no la usa.',
       'Para saber de dónde a dónde vuela un avión se envía su indicativo (por ejemplo IBE3166) a adsbdb.',
+      'Para enseñar la foto de un avión en la colección se envía su código de identificación (no tu lugar) a Planespotters.',
+      'La colección se guarda solo en este dispositivo.',
       'Para comprobar si hay internet se hace una petición vacía a gstatic.com.',
       'No se envía nada más. El buscador de ciudades y aeropuertos funciona con datos que ya van dentro de la app y la voz es la del propio dispositivo.'
     ]
@@ -38,6 +40,7 @@ export const ABOUT_SECTIONS = [
       'Posiciones de los aviones: adsb.fi, datos abiertos de uso personal y no comercial.',
       'Rutas de los vuelos: adsbdb.',
       'Aeropuertos: OurAirports, dominio público.',
+      'Fotos de la colección: Planespotters.net, de sus autores.',
       'Ciudades y países: GeoNames, licencia CC BY 4.0.',
       'Hecho a mano, pensado para acabar en un marco con una Raspberry Pi.'
     ]

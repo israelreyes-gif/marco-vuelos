@@ -189,7 +189,7 @@ footer {
   background: var(--card); border-bottom: 1px solid var(--line);
 }
 .pageHead h2 { font-size: 18px; margin: 0; }
-#settings .pageHead .back, #about .pageHead .back { min-height: 44px; padding: 0 12px; }
+#settings .pageHead .back, #collection .pageHead .back { min-height: 44px; padding: 0 12px; }
 .pageBody {
   flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain;
   width: 100%; max-width: 640px; margin: 0 auto;
@@ -402,11 +402,11 @@ footer { align-items: center; }
   background: var(--bg); border-bottom: 1px solid var(--line);
 }
 .pageHead h2 { grid-column: 2; font-size: 17px; font-weight: 700; text-align: center; }
-#settings .pageHead .back, #about .pageHead .back {
+#settings .pageHead .back, #collection .pageHead .back {
   grid-column: 1; justify-self: start; background: transparent; border: 0; color: var(--accent);
   font-size: 17px; font-weight: 500; padding: 0 8px 0 0; min-width: 44px;
 }
-#settings .pageHead .back:active, #about .pageHead .back:active { opacity: 0.5; }
+#settings .pageHead .back:active, #collection .pageHead .back:active { opacity: 0.5; }
 .pageBody { padding-top: 18px; padding-bottom: 28px; }
 
 #settings .field {
@@ -480,3 +480,47 @@ footer { align-items: center; }
 #settings .aboutList { margin-top: 12px; }
 #settings .aboutList details { background: var(--btn); }
 #settings .aboutList .aboutVer { margin-top: 10px; }
+
+/* Colección */
+#collectionBtn {
+  color: var(--muted); position: fixed; z-index: 5; width: 44px; height: 44px; padding: 0;
+  display: grid; place-items: center; border-radius: 50%; background: var(--card);
+  border: 1px solid var(--line); opacity: 0.8; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+#toast {
+  position: fixed; z-index: 6; left: 50%; transform: translateX(-50%); max-width: 88vw;
+  top: calc(env(safe-area-inset-top) + 10px); padding: 10px 16px; border-radius: 999px;
+  background: var(--accent); color: var(--on-accent, #0b1220); font-size: 14px; font-weight: 600;
+  text-align: center; pointer-events: none;
+}
+#toast[hidden] { display: none; }
+#collection button { min-height: 44px; }
+#collection .ctabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+#collection .ctabs button {
+  font: inherit; font-size: 15px; color: var(--text); background: var(--btn);
+  border: 1px solid var(--line); border-radius: 10px;
+}
+#collection .ctabs button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #0b1220); font-weight: 600; }
+#collection .csum { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+#collection .cgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+#collection .clist { display: grid; gap: 8px; }
+#collection .ccard, #collection .crow { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+#collection .ccard.rare { border-color: var(--rare-fg); }
+#collection .locked { background: transparent; border-style: dashed; }
+#collection .locked .cname { color: var(--faint); }
+#collection .pic { display: flex; align-items: center; justify-content: center; background: var(--btn); overflow: hidden; }
+#collection .ccard .pic { height: 96px; }
+#collection .crow { display: flex; gap: 10px; align-items: center; padding: 10px; }
+#collection .crow .pic { width: 84px; height: 60px; flex: none; border-radius: 8px; }
+#collection .locked .pic { background: transparent; }
+#collection .pic a { display: block; width: 100%; height: 100%; }
+#collection .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#collection .sil { width: 44px; height: 44px; }
+#collection .ccard > :not(.pic) { margin: 0 10px; }
+#collection .cname { font-size: 15px; font-weight: 600; margin-top: 8px; margin-bottom: 0; }
+#collection .crow .cname { margin-top: 0; }
+#collection .cmeta { font-size: 12px; color: var(--muted); margin-bottom: 0; line-height: 1.35; }
+#collection .credit { font-size: 11px; color: var(--faint); display: block; margin: 2px 10px 8px; }
+#collection .crow .credit { margin: 2px 0 0; }
+#collection .ccard:not(:has(.credit:not(:empty))) { padding-bottom: 8px; }
+#collection .ctxt { min-width: 0; }
