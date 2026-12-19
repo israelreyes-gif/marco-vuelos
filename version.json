@@ -1,5 +1,5 @@
 {
-  "version": "0.11.0",
+  "version": "0.12.0",
   "modules": [
     "js/main.js",
     "js/config.js",
@@ -45,6 +45,8 @@
     "js/api/follow.js",
     "js/ui/tapSelect.js",
     "js/ui/followButton.js",
-    "js/radar/drawFollow.js"
+    "js/radar/drawFollow.js",
+    "js/logic/voice.js",
+    "js/logic/announcer.js"
   ]
 }

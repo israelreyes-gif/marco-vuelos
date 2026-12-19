@@ -1,9 +1,10 @@
-// Pantalla de ajustes: lugar, modo de pantalla, unidades, color de los aviones y orientación de la ventana.
+// Pantalla de ajustes: lugar, modo de pantalla, unidades, color de los aviones, avisos de voz y orientación de la ventana.
 import { createChipField } from './chipField.js';
 import { createPlaceField } from './placeField.js';
 import { createOrientationField } from './orientationField.js';
 import { DIST_OPTIONS, ALT_OPTIONS, SPD_OPTIONS, getUnits, refreshUnits } from '../logic/units.js';
 import { PLANE_COLORS, getPlaneColor, refreshPlaneColor } from '../radar/planeColors.js';
+import { VOICE_OPTIONS, getVoiceSetting, refreshVoice, voiceSupported } from '../logic/voice.js';
 import { getOrientation, hasOrientation, saveSettings, getPlace, getTheme } from '../settings/settings.js';
 
 const THEMES = [['Oscuro', 'dark'], ['Claro', 'light'], ['Dinámico', 'auto']];
@@ -25,13 +26,18 @@ export function openSettings(onSave) {
   const color = createChipField('Color de los aviones',
     'Solo los aviones normales. El de la ficha (azul) y los raros (ámbar) no cambian.',
     PLANE_COLORS.map(c => [c.label, c.id, c.swatch]), getPlaneColor());
+  const voice = createChipField('Avisos de voz',
+    voiceSupported()
+      ? 'Al seguir un vuelo: «vamos a despegar» y «vamos a tomar tierra».'
+      : 'Este dispositivo no tiene voz en el navegador, así que no sonará.',
+    VOICE_OPTIONS, getVoiceSetting());
   const orient = createOrientationField(getOrientation());
   const row = document.createElement('div');
   row.className = 'row';
   row.innerHTML =
     '<button type="button" class="ghost cancel">Cancelar</button>' +
     '<button type="button" class="primary save">Guardar</button>';
-  card.append(place.el, theme.el, dist.el, alt.el, spd.el, color.el, orient.el, row);
+  card.append(place.el, theme.el, dist.el, alt.el, spd.el, color.el, voice.el, orient.el, row);
   wrap.append(card);
   document.body.append(wrap);
 
@@ -44,10 +50,11 @@ export function openSettings(onSave) {
     saveSettings({
       place: picked, theme: theme.get(), orientation: orient.get(),
       units: { dist: dist.get(), alt: alt.get(), spd: spd.get() },
-      planeColor: color.get()
+      planeColor: color.get(), voice: voice.get()
     });
     refreshUnits();
     refreshPlaneColor();
+    refreshVoice();
     onSave({ orientation: orient.get(), theme: theme.get(), placeChanged });
     close();
   });

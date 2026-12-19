@@ -25,6 +25,8 @@ import { createFollowView } from './logic/followView.js';
 import { distKm, bearingDeg, dirName } from './logic/geodesy.js';
 import { attachTap } from './ui/tapSelect.js';
 import { createFollowButton } from './ui/followButton.js';
+import { say, silence, unlockVoice } from './logic/voice.js';
+import { createAnnouncer } from './logic/announcer.js';
 
 const R_KM = CONFIG.radiusNm * KM_PER_NM;
 const canvas = document.getElementById('radar');
@@ -32,6 +34,7 @@ const ctx = canvas.getContext('2d');
 const projectHome = makeProjector(CONFIG.lat, CONFIG.lon);
 const store = createStore();
 const follow = createFollowView(R_KM, CONFIG);
+const announcer = createAnnouncer(say);
 const followCfg = Object.assign(Object.create(CONFIG), { markers: [] });
 loadAirports(CONFIG.lat, CONFIG.lon, R_KM).then(list => { CONFIG.markers = list; });
 let size = 0;
@@ -128,6 +131,8 @@ function refreshRoute(shown) {
 }
 
 function startFollow(ac) {
+  unlockVoice();
+  announcer.reset();
   follow.start(ac, Date.now());
   selectedHex = null;
   shownHex = null;
@@ -135,6 +140,7 @@ function startFollow(ac) {
 }
 
 function stopFollow() {
+  silence();
   follow.stop();
   selectedHex = null;
   shownHex = null;
@@ -169,6 +175,7 @@ function frame() {
       items.push(shown);
     }
     refreshRoute(shown);
+    announcer.check(fv.phase, route, fv.lost);
     cfg = followCfg;
     opts = { follow: { from: fv.from, to: fv.to, home: fv.home } };
     const away = distKm(CONFIG.lat, CONFIG.lon, fv.centre.lat, fv.centre.lon);

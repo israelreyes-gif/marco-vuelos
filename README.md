@@ -2,10 +2,11 @@
 
 Marco digital que muestra en un radar los aviones que pasan cerca de casa (centro: Rivas), con una ficha del avión más cercano. Pensado para una Raspberry Pi con pantalla, y probado primero como web en el iPhone.
 
-## Qué hace (v0.11.0)
+## Qué hace (v0.12.0)
 
 - Radar con los aviones reales en un radio de 20 millas náuticas (unos 37 km).
 - Seguimiento de un vuelo: se toca un avión en el radar (queda seleccionado) y en la ficha, arriba a la derecha, aparece «Seguir este vuelo» (también vale para el más cercano). Al seguir, el avión queda en el centro y el radar se mueve con él, con el resto de vuelos alrededor. Se dibuja la ruta con una línea, el origen (cuadrado hueco) y el destino (cuadrado verde), cada uno con su nombre y su distancia, y tu lugar si cae dentro. El zoom es automático: el alcance sigue a la menor distancia entre origen y destino (mínimo el alcance normal, máximo unos 460 km, lo que cubre la fuente), así que cerca de un aeropuerto se acerca y a mitad de ruta se aleja; pasada la mitad, el origen sale del radar y se dibuja en el borde. La ficha muestra la fase (en tierra, rodando, despegando, subiendo, crucero, descendiendo, aterrizando) en la etiqueta, la distancia a tu lugar con la dirección (N, NE, E…) cuando está fuera de tu radar, y la distancia al destino. Si deja de recibirse el avión, se queda su última posición con «sin señal». «Dejar de seguir» vuelve al modo normal. En este modo no se dibujan los aeropuertos genéricos (solo origen y destino) y los toques en el radar se ignoran. Mientras se sigue, cada consulta pide la zona alrededor del avión (hasta 250 millas náuticas, según el zoom) y, si no sale ahí, una búsqueda directa por su código.
+- Avisos de voz (Ajustes › Avisos de voz, activados por defecto): al seguir un vuelo, una voz en español dice «Vamos a despegar de (ciudad)» al pasar a la fase de despegue y «Vamos a tomar tierra en (ciudad)» al pasar a la de aterrizaje, una vez cada una por vuelo. Usa la voz del propio navegador (`speechSynthesis`), sin servicios externos. iOS solo deja hablar tras un toque, por eso se «desbloquea» al pulsar «Seguir este vuelo». Si el dispositivo no tiene voz, no suena nada. En la Raspberry hay que comprobar que su navegador trae una voz en español.
 - Ficha del más cercano: indicativo, aerolínea, ruta, distancia al lugar configurado, altitud, velocidad y modelo.
 - Si aparece un avión raro (emergencia 7500/7600/7700 o militar), la ficha se queda con él hasta que sale del radar.
 - Ocho siluetas según el tipo: jet grande, jet regional, pesado, turbohélice, avioneta, helicóptero, planeador y caza. Se eligen por la categoría del avión y por su código de modelo; sin dato sale jet grande. Un caza solo se reconoce por modelo conocido o por categoría de alto rendimiento si es militar.
@@ -50,6 +51,8 @@ Se consulta cada 10 segundos. La ruta incluye las coordenadas de origen y destin
 | `js/api/follow.js` | Consulta del seguimiento (zona alrededor del avión + búsqueda por código) |
 | `js/radar/drawFollow.js` | Capa del seguimiento: línea de ruta, origen, destino y tu lugar |
 | `js/ui/tapSelect.js` | Toque en el radar: elige el avión más cercano al dedo |
+| `js/logic/voice.js` | Voz del navegador y ajuste de avisos |
+| `js/logic/announcer.js` | Decide cuándo avisar (despegue y aterrizaje, una vez por vuelo) |
 | `js/ui/followButton.js` | Botón «Seguir este vuelo» / «Dejar de seguir» |
 | `js/logic/pick.js` | Elige el avión que se muestra |
 | `js/logic/kind.js` | Decide la silueta según categoría y modelo |
@@ -105,7 +108,7 @@ GitHub Pages desde la rama `main`, carpeta raíz: https://israelreyes-gif.github
 
 ## Pendiente
 
-Avisos de voz al despegar y aterrizar en el seguimiento, escribir el indicativo de un vuelo en la pantalla principal, calendario.
+Escribir el indicativo de un vuelo en la pantalla principal, calendario.
 
 ## Créditos
 
