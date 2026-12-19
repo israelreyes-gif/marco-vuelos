@@ -1,5 +1,5 @@
 {
-  "version": "0.19.3",
+  "version": "0.20.0",
   "modules": [
     "js/main.js",
     "js/api/findFlight.js",
@@ -52,6 +52,9 @@
     "js/logic/spoken.js",
     "js/logic/watchdog.js",
     "js/logic/updater.js",
-    "js/ui/dialog.js"
+    "js/ui/dialog.js",
+    "js/ui/page.js",
+    "js/ui/aboutPanel.js",
+    "js/ui/aboutText.js"
   ]
 }

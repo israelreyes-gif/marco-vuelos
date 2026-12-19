@@ -237,7 +237,7 @@ function frame(t) {
   requestAnimationFrame(frame);
 }
 
-startUpdater(() => !follow.active() && !document.querySelector('#settings, #picker, #flightBox'));
+startUpdater(() => !follow.active() && !document.querySelector('.page, #picker, #flightBox'));
 
 poll();
 requestAnimationFrame(frame);

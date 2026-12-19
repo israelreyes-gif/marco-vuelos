@@ -1,5 +1,6 @@
-// Pantalla de ajustes: lugar, modo de pantalla, unidades, color de los aviones, avisos de voz y orientación de la ventana.
-import { attachDialog } from './dialog.js';
+// Pantalla (a pantalla completa) de ajustes: lugar, modo de pantalla, unidades, color de los aviones, avisos de voz y orientación de la ventana.
+import { openPage } from './page.js';
+import { openAbout } from './aboutPanel.js';
 import { createChipField } from './chipField.js';
 import { createPlaceField } from './placeField.js';
 import { createOrientationField } from './orientationField.js';
@@ -11,11 +12,7 @@ import { getOrientation, saveSettings, getPlace, getTheme } from '../settings/se
 const THEMES = [['Oscuro', 'dark'], ['Claro', 'light'], ['Dinámico', 'auto']];
 
 export function openSettings(onSave) {
-  const wrap = document.createElement('div');
-  wrap.id = 'settings';
-  const card = document.createElement('div');
-  card.className = 'card';
-  card.innerHTML = '<h2>Ajustes</h2>';
+  const page = openPage({ id: 'settings', title: 'Ajustes' });
   const place = createPlaceField(getPlace());
   const theme = createChipField('Modo de pantalla',
     'Dinámico: claro de día y oscuro de noche, según el amanecer y el atardecer del lugar.',
@@ -33,22 +30,20 @@ export function openSettings(onSave) {
       : 'Este dispositivo no tiene voz en el navegador, así que no sonará.',
     VOICE_OPTIONS, getVoiceSetting());
   const orient = createOrientationField(getOrientation());
+  const about = document.createElement('section');
+  about.className = 'field';
+  about.innerHTML = '<h3>Acerca de</h3><button type="button" class="ghost place about">Ayuda, privacidad y créditos  ›</button>';
+  about.querySelector('.about').addEventListener('click', openAbout);
+  page.body.append(place.el, theme.el, dist.el, alt.el, spd.el, color.el, voice.el, orient.el, about);
+
   const row = document.createElement('div');
   row.className = 'row';
   row.innerHTML =
     '<button type="button" class="ghost cancel">Cancelar</button>' +
     '<button type="button" class="primary save">Guardar</button>';
-  const credits = document.createElement('p');
-  credits.className = 'attrib';
-  credits.textContent = 'Datos: posiciones de adsb.fi, rutas de adsbdb, aeropuertos de OurAirports y ciudades de GeoNames.';
-  card.append(place.el, theme.el, dist.el, alt.el, spd.el, color.el, voice.el, orient.el, row, credits);
-  wrap.append(card);
-  document.body.append(wrap);
-
-  let release = () => {};
-  const close = () => { release(); wrap.remove(); };
-  row.querySelector('.cancel').addEventListener('click', close);
-  release = attachDialog(wrap, close);
+  page.foot.append(row);
+  page.showFoot();
+  row.querySelector('.cancel').addEventListener('click', page.close);
   row.querySelector('.save').addEventListener('click', () => {
     const cur = getPlace();
     const picked = place.get();
@@ -62,7 +57,6 @@ export function openSettings(onSave) {
     refreshPlaneColor();
     refreshVoice();
     onSave({ orientation: orient.get(), theme: theme.get(), placeChanged });
-    close();
+    page.close();
   });
-
 }
