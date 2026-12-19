@@ -3,7 +3,7 @@
 import { loadSettings } from '../settings/settings.js';
 
 export const PLANE_COLORS = [
-  { id: 'auto', label: 'Auto', swatch: '#e6edf7' },
+  { id: 'auto', label: 'Auto', swatch: 'linear-gradient(90deg, #1d2b49 50%, #e6edf7 50%)' },
   { id: 'verde', label: 'Verde', dark: '#4ade80', light: '#15803d', swatch: '#4ade80' },
   { id: 'turquesa', label: 'Turquesa', dark: '#2dd4bf', light: '#0f766e', swatch: '#2dd4bf' },
   { id: 'morado', label: 'Morado', dark: '#c084fc', light: '#7e22ce', swatch: '#c084fc' },
