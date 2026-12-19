@@ -13,6 +13,7 @@ export function createStore() {
   function update(rawList, nowMs, keepHex) {
     const seen = new Set();
     rawList.forEach(raw => {
+      if (!raw || typeof raw !== 'object') return;
       const ac = normalize(raw, raw.hex === keepHex);
       if (!ac) return;
       seen.add(ac.hex);

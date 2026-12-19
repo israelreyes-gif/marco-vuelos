@@ -4,7 +4,10 @@ import { spanishName } from '../logic/cityNames.js';
 const KEY = 'mv_routes_v3';
 const OK_MS = 24 * 3600 * 1000;
 const MISS_MS = 3600 * 1000;
+const FETCH_MS = 8000;
+const RETRY_MS = 60000;
 const pending = new Map();
+const retryAt = new Map();
 const cache = load();
 
 function load() {
@@ -68,17 +71,36 @@ function buildRoute(fr) {
   };
 }
 
+// Un fallo de red no se guarda como «este vuelo no tiene ruta»: se devuelve null y se pide repetir al minuto.
+function failed(call) {
+  retryAt.set(call, Date.now() + RETRY_MS);
+  return null;
+}
+
+// true una sola vez cuando toca repetir una consulta que falló.
+export function retryDue(call) {
+  const t = retryAt.get(call);
+  if (t === undefined || Date.now() < t) return false;
+  retryAt.delete(call);
+  return true;
+}
+
 async function fetchRoute(call) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), FETCH_MS);
   try {
-    const r = await fetch(`${CONFIG.routesBase}/${encodeURIComponent(call)}`);
-    if (!r.ok && r.status !== 404) return null;
+    const r = await fetch(`${CONFIG.routesBase}/${encodeURIComponent(call)}`, { signal: ctl.signal });
+    if (!r.ok && r.status !== 404) return failed(call);
     const j = await r.json();
     const fr = j && j.response && j.response.flightroute;
     const route = fr ? buildRoute(fr) : null;
     cache[call] = { t: Date.now(), route };
+    retryAt.delete(call);
     save();
     return route;
   } catch (e) {
-    return null;
+    return failed(call);
+  } finally {
+    clearTimeout(timer);
   }
 }

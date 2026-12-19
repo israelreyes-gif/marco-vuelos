@@ -4,7 +4,7 @@ import { CONFIG } from './config.js';
 import { KM_PER_NM, makeProjector } from './geo.js';
 import { fetchFlights } from './api/flights.js';
 import { fetchFollow } from './api/follow.js';
-import { getRoute, cachedRoute } from './api/routes.js';
+import { getRoute, cachedRoute, retryDue } from './api/routes.js';
 import { rareReason, normalize } from './model/aircraft.js';
 import { createStore } from './model/store.js';
 import { pickShown } from './logic/pick.js';
@@ -27,6 +27,8 @@ import { say, silence, unlockVoice, getVoiceSetting } from './logic/voice.js';
 import { loadPlaces } from './logic/placeSearch.js';
 import { getUnits } from './logic/units.js';
 import { createAnnouncer } from './logic/announcer.js';
+import { createWatchdog } from './logic/watchdog.js';
+import { startUpdater } from './logic/updater.js';
 
 const R_KM = CONFIG.radiusNm * KM_PER_NM;
 const canvas = document.getElementById('radar');
@@ -76,26 +78,34 @@ let fails = 0;
 
 async function poll() {
   busy = true;
-  const res = follow.active()
-    ? await fetchFollow(follow.last(), follow.queryNm(), follow.hex())
-    : await fetchFlights();
   let wait = CONFIG.pollMs;
-  if (res.status === 'ok') {
-    fails = 0;
-    store.update(res.aircraft, Date.now(), follow.hex());
-    lastOk = Date.now();
-    hideBanner();
-  } else if (res.status === 'limit') {
-    wait = res.retryAfter * 1000;
-    showBanner(messageFor('limit', res.retryAfter));
-  } else {
+  try {
+    const res = follow.active()
+      ? await fetchFollow(follow.last(), follow.queryNm(), follow.hex())
+      : await fetchFlights();
+    if (res.status === 'ok') {
+      fails = 0;
+      store.update(res.aircraft, Date.now(), follow.hex());
+      lastOk = Date.now();
+      hideBanner();
+    } else if (res.status === 'limit') {
+      wait = res.retryAfter * 1000;
+      showBanner(messageFor('limit', res.retryAfter));
+    } else {
+      fails += 1;
+      wait = retryDelay(fails);
+      showBanner(messageFor(res.status, res.code));
+    }
+  } catch (e) {
+    // Un fallo inesperado no debe parar las consultas: se reintenta como cualquier otro fallo.
     fails += 1;
     wait = retryDelay(fails);
-    showBanner(messageFor(res.status, res.code));
+    console.error(e);
+  } finally {
+    busy = false;
+    if (again) { again = false; wait = 0; }
+    pollTimer = setTimeout(poll, wait);
   }
-  busy = false;
-  if (again) { again = false; wait = 0; }
-  pollTimer = setTimeout(poll, wait);
 }
 
 function pollNow() {
@@ -109,15 +119,24 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && fails > 0) pollNow();
 });
 
+function loadRoute(shown) {
+  const hex = shown.ac.hex;
+  getRoute(shown.ac.call).then(r => { if (shownHex === hex) route = r; });
+}
+
 function refreshRoute(shown) {
   const hex = shown ? shown.ac.hex : null;
-  if (hex === shownHex) return;
+  if (hex === shownHex) {
+    // Si la consulta de la ruta falló por la red, se repite pasado un minuto.
+    if (shown && route === null && retryDue(shown.ac.call)) loadRoute(shown);
+    return;
+  }
   shownHex = hex;
   route = undefined;
   if (!shown) return;
   const cached = cachedRoute(shown.ac.call);
   if (cached !== undefined) { route = cached; return; }
-  getRoute(shown.ac.call).then(r => { if (shownHex === hex) route = r; });
+  loadRoute(shown);
 }
 
 function startFollow(ac) {
@@ -147,7 +166,7 @@ document.getElementById('findBtn').addEventListener('click', () => openFlightSea
 }));
 attachTap(canvas, () => hits, hex => { if (!follow.active()) selectedHex = hex; });
 
-function frame() {
+function draw() {
   resize();
   const now = Date.now();
   const facing = orientation;
@@ -198,8 +217,21 @@ function frame() {
   followBtn.set(follow.active() ? 'Dejar de seguir' : (shown ? 'Seguir este vuelo' : null));
   if (size) hits = drawRadar(ctx, size, items, shown, cfg, rKm, facing, currentTheme(), opts);
   updatePanel(view);
+}
+
+const dog = createWatchdog();
+function frame() {
+  try {
+    draw();
+    dog.ok();
+  } catch (e) {
+    dog.fail(Date.now());
+    console.error(e);
+  }
   requestAnimationFrame(frame);
 }
+
+startUpdater(() => !follow.active() && !document.querySelector('#settings, #picker, #flightBox'));
 
 poll();
 requestAnimationFrame(frame);
