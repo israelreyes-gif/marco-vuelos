@@ -11,6 +11,16 @@ const TURBOPROPS = new Set([
   'C130', 'C30J', 'C295', 'CN35'
 ]);
 
+const LABELS = {
+  fighter: 'Caza', turboprop: 'Avión turbohélice', heli: 'Helicóptero', glider: 'Planeador',
+  light: 'Avioneta', heavy: 'Avión pesado', regional: 'Avión regional', jet: 'Avión a reacción'
+};
+
+// Nombre en español del tipo de aeronave, para la ficha.
+export function kindLabel(kind) {
+  return LABELS[kind] || LABELS.jet;
+}
+
 export function kindOf(ac) {
   const code = (ac.code || '').toUpperCase();
   if (FIGHTERS.has(code) || (ac.cat === 'A6' && ac.mil)) return 'fighter';

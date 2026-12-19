@@ -1,6 +1,7 @@
+import { kindOf, kindLabel } from '../logic/kind.js';
 import { getUnits, fmtDist, fmtAlt, fmtSpd } from '../logic/units.js';
 
-const IDS = ['badge', 'call', 'air', 'route', 'dist', 'alt', 'spd', 'typ', 'stamp', 'destK', 'toDest'];
+const IDS = ['badge', 'call', 'air', 'route', 'dist', 'alt', 'spd', 'kind', 'typ', 'stamp', 'destK', 'toDest'];
 const el = {};
 const last = {};
 IDS.forEach(id => { el[id] = document.getElementById(id); });
@@ -46,7 +47,7 @@ export function updatePanel(view) {
     set('call', 'Sin aviones');
     set('air', '');
     set('route', 'Esperando un vuelo por la zona');
-    set('dist', '--'); set('alt', '--'); set('spd', '--'); set('typ', '--');
+    set('dist', '--'); set('alt', '--'); set('spd', '--'); set('kind', '--'); set('typ', '--');
     return;
   }
   if (follow) setBadge(view.lost ? 'Siguiendo · sin señal' : 'Siguiendo · ' + view.phase, 'follow');
@@ -60,6 +61,7 @@ export function updatePanel(view) {
   set('dist', fmtDist(km, un.dist) + (view.dir ? ' ' + view.dir : ''));
   set('alt', fmtAlt(s.ac.alt, un.alt));
   set('spd', fmtSpd(s.ac.gs, un.spd));
+  set('kind', kindLabel(kindOf(s.ac)));
   set('typ', s.ac.model || '--');
   if (showDest) set('toDest', fmtDist(view.toDest, un.dist));
 }
