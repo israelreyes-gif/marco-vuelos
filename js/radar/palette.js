@@ -7,7 +7,7 @@ const DARK = {
 };
 const LIGHT = {
   bg: '#f6f9fd', ring: '#b9c6dc', axis: '#d3dcea', txt: '#5b6b88',
-  plane: '#1d2b49', sel: '#1f6fd1', rare: '#d98200', home: '#e53935', north: '#d94a4a', dest: '#15803d'
+  plane: '#1d2b49', sel: '#1f6fd1', rare: '#a85a00', home: '#e53935', north: '#c62828', dest: '#15803d'
 };
 
 export function paletteFor(theme) {

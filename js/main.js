@@ -17,7 +17,7 @@ import { createSettingsButton } from './ui/settingsButton.js';
 import { openSettings } from './ui/settingsPanel.js';
 import { updatePanel } from './ui/panel.js';
 import { showBanner, hideBanner } from './ui/banner.js';
-import { messageFor } from './ui/messages.js';
+import { messageFor, resetMessages } from './ui/messages.js';
 import { createFollowView } from './logic/followView.js';
 import { distKm, bearingDeg, dirName } from './logic/geodesy.js';
 import { attachTap } from './ui/tapSelect.js';
@@ -87,6 +87,7 @@ async function poll() {
       fails = 0;
       store.update(res.aircraft, Date.now(), follow.hex());
       lastOk = Date.now();
+      resetMessages();
       hideBanner();
     } else if (res.status === 'limit') {
       wait = res.retryAfter * 1000;
@@ -220,13 +221,18 @@ function draw() {
 }
 
 const dog = createWatchdog();
-function frame() {
-  try {
-    draw();
-    dog.ok();
-  } catch (e) {
-    dog.fail(Date.now());
-    console.error(e);
+const FRAME_MS = 66; // unos 15 dibujos por segundo: los aviones van despacio y así se gasta menos
+let lastDraw = -FRAME_MS;
+function frame(t) {
+  if (t - lastDraw >= FRAME_MS) {
+    lastDraw = t;
+    try {
+      draw();
+      dog.ok();
+    } catch (e) {
+      dog.fail(Date.now());
+      console.error(e);
+    }
   }
   requestAnimationFrame(frame);
 }

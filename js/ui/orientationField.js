@@ -5,9 +5,9 @@ export function createOrientationField(initial) {
   const el = document.createElement('section');
   el.className = 'field';
   el.innerHTML =
-    '<h3>Orientación de la ventana</h3>' +
+    '<h3 id="orientTitle">Orientación de la ventana</h3>' +
     '<p class="hint">Hacia dónde miras al asomarte por la ventana. Esa dirección quedará arriba en el radar.</p>' +
-    '<div class="chips"></div>' +
+    '<div class="chips" role="group" aria-labelledby="orientTitle"></div>' +
     '<label class="deg">Grados <input type="number" inputmode="numeric" min="0" max="359" step="1"></label>';
   const chips = el.querySelector('.chips');
   const input = el.querySelector('input');
@@ -26,7 +26,9 @@ export function createOrientationField(initial) {
     value = ((Math.round(deg) % 360) + 360) % 360;
     input.value = value;
     chips.querySelectorAll('button').forEach(b => {
-      b.classList.toggle('on', Number(b.dataset.deg) === value);
+      const on = Number(b.dataset.deg) === value;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
     });
   }
 

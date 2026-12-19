@@ -1,4 +1,5 @@
 // Pantalla de ajustes: lugar, modo de pantalla, unidades, color de los aviones, avisos de voz y orientación de la ventana.
+import { attachDialog } from './dialog.js';
 import { createChipField } from './chipField.js';
 import { createPlaceField } from './placeField.js';
 import { createOrientationField } from './orientationField.js';
@@ -37,12 +38,17 @@ export function openSettings(onSave) {
   row.innerHTML =
     '<button type="button" class="ghost cancel">Cancelar</button>' +
     '<button type="button" class="primary save">Guardar</button>';
-  card.append(place.el, theme.el, dist.el, alt.el, spd.el, color.el, voice.el, orient.el, row);
+  const credits = document.createElement('p');
+  credits.className = 'attrib';
+  credits.textContent = 'Datos: posiciones de adsb.fi, rutas de adsbdb, aeropuertos de OurAirports y ciudades de GeoNames.';
+  card.append(place.el, theme.el, dist.el, alt.el, spd.el, color.el, voice.el, orient.el, row, credits);
   wrap.append(card);
   document.body.append(wrap);
 
-  const close = () => wrap.remove();
+  let release = () => {};
+  const close = () => { release(); wrap.remove(); };
   row.querySelector('.cancel').addEventListener('click', close);
+  release = attachDialog(wrap, close);
   row.querySelector('.save').addEventListener('click', () => {
     const cur = getPlace();
     const picked = place.get();

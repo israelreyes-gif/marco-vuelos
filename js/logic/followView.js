@@ -4,6 +4,8 @@ import { flightPhase } from './phase.js';
 
 // Estado del seguimiento de un vuelo: qué avión es, dónde está el centro del radar,
 // qué alcance tiene (zoom automático) y dónde caen el origen, el destino y tu lugar.
+const MAX_QUERY_NM = 120;
+
 export function createFollowView(minKm, home) {
   let hex = null;
   let last = null;
@@ -26,8 +28,9 @@ export function createFollowView(minKm, home) {
   }
 
   // Radio (en millas náuticas) que conviene pedir a la fuente para cubrir lo que se ve.
+  // Tope de 120: pedir más trae cientos de aviones lejanos que no aportan y gasta datos.
   function queryNm() {
-    return Math.min(250, Math.max(20, Math.ceil(Math.max(range, target) / KM_PER_NM * 1.1)));
+    return Math.min(MAX_QUERY_NM, Math.max(20, Math.ceil(Math.max(range, target) / KM_PER_NM * 1.1)));
   }
 
   function frame(nowMs, store, route) {

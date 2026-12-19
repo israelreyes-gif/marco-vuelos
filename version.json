@@ -1,5 +1,5 @@
 {
-  "version": "0.18.0",
+  "version": "0.19.0",
   "modules": [
     "js/main.js",
     "js/api/findFlight.js",
@@ -51,6 +51,7 @@
     "js/logic/cityNear.js",
     "js/logic/spoken.js",
     "js/logic/watchdog.js",
-    "js/logic/updater.js"
+    "js/logic/updater.js",
+    "js/ui/dialog.js"
   ]
 }

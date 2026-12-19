@@ -14,7 +14,7 @@ export function createSettingsButton(onClick) {
   document.body.append(btn);
   return {
     place(rect) {
-      btn.style.left = rect.right - 44 + 'px';
+      btn.style.left = rect.right - 52 + 'px';
       btn.style.top = rect.top + 8 + 'px';
     }
   };

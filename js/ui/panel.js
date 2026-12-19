@@ -4,6 +4,8 @@ import { getUnits, fmtDist, fmtAlt, fmtSpd } from '../logic/units.js';
 const IDS = ['badge', 'call', 'air', 'route', 'dist', 'alt', 'spd', 'kind', 'typ', 'stamp', 'destK', 'toDest'];
 const el = {};
 const last = {};
+const radar = document.getElementById('radar');
+let radarLabel = '';
 IDS.forEach(id => { el[id] = document.getElementById(id); });
 
 function set(id, text) {
@@ -34,6 +36,13 @@ function routeText(route) {
 
 // view: { mode: 'auto' | 'selected' | 'follow', shown, route, rare, age,
 //         dist (km, si no es la del radar), dir, phase, lost, toDest (km) }
+// Texto del radar para el lector de pantalla: cambia solo al cambiar el avión mostrado.
+function setRadarLabel(text) {
+  if (text === radarLabel) return;
+  radarLabel = text;
+  radar.setAttribute('aria-label', text);
+}
+
 export function updatePanel(view) {
   const un = getUnits();
   set('stamp', view.age < 1000 ? 'Datos de hace ' + Math.round(view.age) + ' s' : 'Sin datos todavía');
@@ -48,6 +57,7 @@ export function updatePanel(view) {
     set('air', '');
     set('route', 'Esperando un vuelo por la zona');
     set('dist', '--'); set('alt', '--'); set('spd', '--'); set('kind', '--'); set('typ', '--');
+    setRadarLabel('Radar de aviones cercanos. No hay aviones por la zona.');
     return;
   }
   if (follow) setBadge(view.lost ? 'Siguiendo · sin señal' : 'Siguiendo · ' + view.phase, 'follow');
@@ -55,6 +65,7 @@ export function updatePanel(view) {
   else if (view.mode === 'selected') setBadge('Seleccionado', 'near');
   else setBadge('Más cercano', 'near');
   set('call', s.ac.call || s.ac.reg || s.ac.hex);
+  setRadarLabel('Radar de aviones cercanos. Avión mostrado: ' + (s.ac.call || s.ac.reg || s.ac.hex) + '.');
   set('air', view.route && view.route.airline ? view.route.airline : '');
   set('route', routeText(view.route));
   const km = view.dist != null ? view.dist : s.d;

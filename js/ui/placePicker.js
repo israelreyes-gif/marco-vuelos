@@ -1,4 +1,5 @@
 // Ventana para elegir lugar: buscador y, sin teclado, elección por país y ciudad.
+import { attachDialog } from './dialog.js';
 import { loadPlaces, search, placeOf, countryPlace, citiesOf, fmtPop } from '../logic/placeSearch.js';
 
 export function openPlacePicker(onPick) {
@@ -7,11 +8,11 @@ export function openPlacePicker(onPick) {
   wrap.className = 'overlay';
   wrap.innerHTML =
     '<div class="card"><h2>Elegir lugar</h2>' +
-    '<input type="search" class="q" placeholder="Buscar ciudad o país" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+    '<input type="search" class="q" aria-label="Buscar ciudad o país" placeholder="Buscar ciudad o país" autocomplete="off" autocapitalize="off" spellcheck="false">' +
     '<div class="results"></div><p class="msg" hidden></p>' +
     '<h3>O elige por país</h3>' +
-    '<select class="cc" disabled><option>Cargando…</option></select>' +
-    '<select class="city" disabled><option>Ciudad</option></select>' +
+    '<select class="cc" aria-label="País" disabled><option>Cargando…</option></select>' +
+    '<select class="city" aria-label="Ciudad" disabled><option>Ciudad</option></select>' +
     '<div class="row"><button type="button" class="ghost cancel">Cancelar</button></div>' +
     '<p class="attrib">Datos de ciudades: GeoNames (CC BY 4.0)</p></div>';
   document.body.append(wrap);
@@ -22,9 +23,11 @@ export function openPlacePicker(onPick) {
   const citySel = wrap.querySelector('.city');
   let data = null;
 
-  const close = () => wrap.remove();
+  let release = () => {};
+  const close = () => { release(); wrap.remove(); };
   const pick = place => { close(); onPick(place); };
   wrap.querySelector('.cancel').addEventListener('click', close);
+  release = attachDialog(wrap, close, { backdrop: true });
 
   function renderResults() {
     results.textContent = '';
@@ -83,7 +86,11 @@ export function openPlacePicker(onPick) {
     else pick(placeOf(data, Number(citySel.value)));
   });
 
-  q.addEventListener('input', renderResults);
+  let typing = null;
+  q.addEventListener('input', () => {
+    clearTimeout(typing);
+    typing = setTimeout(renderResults, 150);
+  });
 
   loadPlaces().then(d => { data = d; fillCountries(); renderResults(); })
     .catch(() => {

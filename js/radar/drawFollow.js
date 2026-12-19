@@ -14,9 +14,7 @@ function label(ctx, q, h, u, size, name, sub, color) {
   ctx.textAlign = right ? 'left' : 'right';
   const x = right ? q.X + h + 4 * u : q.X - h - 4 * u;
   ctx.fillText(name || '', x, q.Y - 1 * u);
-  ctx.globalAlpha = 0.75;
   ctx.fillText(sub, x, q.Y + 11 * u);
-  ctx.globalAlpha = 1;
 }
 
 export function drawFollowLayer(ctx, P, k, u, COL, size, rKm, f) {

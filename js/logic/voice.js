@@ -38,8 +38,14 @@ export function say(text) {
   u.lang = 'es-ES';
   const v = spanishVoice();
   if (v) u.voice = v;
-  window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(u);
+  const synth = window.speechSynthesis;
+  // En iOS, cancelar y hablar sin pausa puede perder el aviso: si había voz, se espera un momento.
+  if (synth.speaking || synth.pending) {
+    synth.cancel();
+    setTimeout(() => synth.speak(u), 80);
+  } else {
+    synth.speak(u);
+  }
 }
 
 export function silence() {

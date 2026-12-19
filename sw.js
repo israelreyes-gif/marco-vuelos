@@ -7,6 +7,10 @@ async function trim(cache) {
   await Promise.all(keys.slice(0, Math.max(0, keys.length - MAX_FILES)).map(k => cache.delete(k)));
 }
 
+function fromCache(req) {
+  return caches.match(req, { ignoreSearch: false }).then(r => r || caches.match(req, { ignoreSearch: true }));
+}
+
 self.addEventListener('install', () => self.skipWaiting());
 
 self.addEventListener('activate', e => {
@@ -30,9 +34,11 @@ self.addEventListener('fetch', e => {
         if (res.ok) {
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put(req, copy).then(() => trim(c)));
+          return res;
         }
-        return res;
+        // Si el servidor falla (5xx) y hay copia guardada, se usa la copia.
+        return res.status >= 500 ? fromCache(req).then(r => r || res) : res;
       })
-      .catch(() => caches.match(req, { ignoreSearch: false }).then(r => r || caches.match(req, { ignoreSearch: true })))
+      .catch(() => fromCache(req))
   );
 });

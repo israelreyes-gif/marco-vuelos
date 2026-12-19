@@ -6,7 +6,7 @@ const stop = e => e.preventDefault();
 ['touchmove', 'wheel', 'dblclick', 'contextmenu'].forEach(n => {
   document.addEventListener(n, e => {
     // Los ajustes pueden desplazarse si no caben en pantalla.
-    if (n !== 'dblclick' && n !== 'contextmenu' && e.target.closest && e.target.closest('#settings .card, #picker .card, #flightBox .card')) return;
+    if (n !== 'dblclick' && n !== 'contextmenu' && e.target.closest && e.target.closest('#panel, #settings .card, #picker .card, #flightBox .card')) return;
     e.preventDefault();
   }, { passive: false });
 });

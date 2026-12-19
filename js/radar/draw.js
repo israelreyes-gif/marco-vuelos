@@ -7,6 +7,19 @@ import { paletteFor } from './palette.js';
 import { drawFollowLayer } from './drawFollow.js';
 
 
+// Medir texto en cada fotograma es caro: el ancho de cada texto se guarda.
+const widths = new Map();
+function textW(ctx, text) {
+  const k = ctx.font + '|' + text;
+  let w = widths.get(k);
+  if (w === undefined) {
+    if (widths.size > 500) widths.clear();
+    w = ctx.measureText(text).width;
+    widths.set(k, w);
+  }
+  return w;
+}
+
 function sizeForAlt(alt) {
   return 0.3 + 0.7 * Math.min(Math.max(alt, 0), 8000) / 8000;
 }
@@ -71,10 +84,10 @@ export function drawRadar(ctx, size, items, shown, cfg, rKm, facingDeg = 0, them
   // Aeropuertos: los grandes primero. Cada nombre se pone a la derecha del cuadrado (o a la izquierda
   // si no cabe) y solo si no se sale del radar ni pisa otro nombre ya escrito.
   const fs = Math.max(10, 11 * u);
-  const centerW = ctx.measureText(cfg.place || '').width;
+  const centerW = textW(ctx, cfg.place || '');
   const taken = [
     { x: c + 4 * u, y: c - fs / 2, w: centerW + 12 * u, h: fs * 1.4 },
-    { x: 4, y: size - 10 - fs, w: ctx.measureText(scale.label).width + 12, h: fs * 1.4 }
+    { x: 4, y: size - 10 - fs, w: textW(ctx, scale.label) + 12, h: fs * 1.4 }
   ];
   const free = b => b.x >= 2 && b.x + b.w <= size - 2 && !taken.some(t => b.x < t.x + t.w && t.x < b.x + b.w && b.y < t.y + t.h && t.y < b.y + b.h);
   (cfg.markers || []).slice().sort((a, b) => b.type - a.type).forEach(m => {
@@ -84,14 +97,13 @@ export function drawRadar(ctx, size, items, shown, cfg, rKm, facingDeg = 0, them
     ctx.strokeStyle = COL.txt;
     ctx.lineWidth = 1;
     ctx.strokeRect(q.X - h, q.Y - h, 2 * h, 2 * h);
-    const w = ctx.measureText(m.name).width + 4 * u;
+    const w = textW(ctx, m.name) + 4 * u;
     const right = { x: q.X + h + 3 * u, y: q.Y - fs / 2, w, h: fs, left: false };
     const left = { x: q.X - h - 3 * u - w, y: q.Y - fs / 2, w, h: fs, left: true };
     const box = [right, left].find(free);
     if (!box) return;
     taken.push(box);
     ctx.save();
-    ctx.globalAlpha = 0.75;
     ctx.textAlign = box.left ? 'right' : 'left';
     ctx.fillText(m.name, box.left ? box.x + box.w - 2 * u : box.x + 2 * u, q.Y + 4 * u);
     ctx.restore();
@@ -118,7 +130,7 @@ export function drawRadar(ctx, size, items, shown, cfg, rKm, facingDeg = 0, them
     }
     ctx.save();
     ctx.translate(pos.X, pos.Y);
-    ctx.rotate(it.ac.track * Math.PI / 180 - rad);
+    ctx.rotate((it.ac.track || 0) * Math.PI / 180 - rad);
     drawShape(ctx, kindOf(it.ac), color, s);
     ctx.restore();
     if (isShown || rare) {

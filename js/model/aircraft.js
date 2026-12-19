@@ -9,7 +9,9 @@ export function normalize(r, keepGround = false) {
     : (typeof r.alt_geom === 'number' ? r.alt_geom : 0));
   const rate = typeof r.baro_rate === 'number' ? r.baro_rate
     : (typeof r.geom_rate === 'number' ? r.geom_rate : null);
-  const track = typeof r.track === 'number' ? r.track : (r.true_heading || 0);
+  // Sin rumbo (null) no se adivina: el avión se queda donde está en vez de «avanzar» hacia el norte.
+  const track = typeof r.track === 'number' ? r.track
+    : (typeof r.true_heading === 'number' ? r.true_heading : null);
   return {
     hex: r.hex,
     call: (r.flight || '').trim(),

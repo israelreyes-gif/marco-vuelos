@@ -2,6 +2,7 @@
 import { findFlight } from '../api/findFlight.js';
 import { messageFor } from './messages.js';
 import { unlockVoice } from '../logic/voice.js';
+import { attachDialog } from './dialog.js';
 
 function notFoundText(route) {
   if (route && route.from && route.to) {
@@ -18,7 +19,7 @@ export function openFlightSearch(onFound) {
   wrap.innerHTML =
     '<div class="card"><h2>Buscar vuelo</h2>' +
     '<p class="hint">Escribe el número que sale en el billete o en las pantallas del aeropuerto.</p>' +
-    '<input type="text" class="q" placeholder="Ej. IB3166" maxlength="12" autocomplete="off" ' +
+    '<input type="text" class="q" aria-label="Número de vuelo" placeholder="Ej. IB3166" maxlength="12" autocomplete="off" ' +
     'autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="search">' +
     '<p class="msg" hidden></p>' +
     '<div class="row"><button type="button" class="cancel">Cancelar</button>' +
@@ -27,7 +28,8 @@ export function openFlightSearch(onFound) {
   const q = wrap.querySelector('.q');
   const msg = wrap.querySelector('.msg');
   const go = wrap.querySelector('.go');
-  const close = () => wrap.remove();
+  let release = () => {};
+  const close = () => { release(); wrap.remove(); };
   const show = text => { msg.textContent = text; msg.hidden = !text; };
   let busy = false;
 
@@ -49,10 +51,6 @@ export function openFlightSearch(onFound) {
   wrap.querySelector('.cancel').addEventListener('click', close);
   go.addEventListener('click', search);
   q.addEventListener('keydown', e => { if (e.key === 'Enter') search(); });
-  wrap.addEventListener('click', e => { if (e.target === wrap) close(); });
-  document.addEventListener('keydown', function esc(e) {
-    if (!wrap.isConnected) { document.removeEventListener('keydown', esc); return; }
-    if (e.key === 'Escape') close();
-  });
+  release = attachDialog(wrap, close, { backdrop: true });
   q.focus();
 }

@@ -6,7 +6,7 @@
   --line: #1c2740;
   --text: #e6edf7;
   --muted: #8fa3c4;
-  --faint: #5d7094;
+  --faint: #7f93b5;
   --btn: #16223a;
   --near-bg: #12365f; --near-fg: #8fc6ff;
   --rare-bg: #5a3a05; --rare-fg: #ffc766;
@@ -23,7 +23,7 @@
   --line: #d3dcea;
   --text: #14203a;
   --muted: #5b6b88;
-  --faint: #8794ab;
+  --faint: #5f6e8a;
   --btn: #eaf0f8;
   --near-bg: #d8e9fd; --near-fg: #1b5fae;
   --rare-bg: #fde9c7; --rare-fg: #8a5200;
@@ -57,7 +57,7 @@ body {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   gap: 12px;
-  padding: calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 12px);
+  padding: calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 12px);
 }
 #radar {
   display: block;
@@ -76,7 +76,9 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  overflow: hidden;
+  overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
 }
 .badge {
   align-self: flex-start;
@@ -115,7 +117,7 @@ body {
 #air { font-size: 13px; color: var(--muted); margin-top: 2px; }
 #route { font-size: 15px; margin: 8px 0 12px; }
 dl { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; }
-dt { font-size: 11px; color: var(--muted); margin-top: 6px; }
+dt { font-size: 12px; color: var(--muted); margin-top: 6px; }
 dd { font-size: 16px; font-weight: 600; grid-column: auto; }
 dt, dd { min-width: 0; }
 footer {
@@ -123,7 +125,7 @@ footer {
   padding-top: 10px;
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--faint);
 }
 #banner {
@@ -145,15 +147,17 @@ footer {
     align-items: center;
   }
   #radar { width: min(calc(100vh - 28px), 62vw); height: auto; aspect-ratio: 1; }
+  #radar { width: min(calc(100dvh - 28px), 62vw); }
   #panel { height: calc(100vh - 28px); }
+  #panel { height: calc(100dvh - 28px); }
 }
 
 #settingsBtn {
   color: var(--muted);
   position: fixed;
   z-index: 5;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   display: grid;
   place-items: center;
@@ -288,7 +292,7 @@ footer {
 #picker .msg[hidden] { display: none; }
 #picker .row { margin-top: 6px; }
 #picker .row button { width: 100%; text-align: center; }
-#picker .attrib { font-size: 11px; color: var(--faint); margin-top: 10px; }
+#picker .attrib { font-size: 12px; color: var(--faint); margin-top: 10px; }
 #settings button.place { width: 100%; text-align: left; margin-bottom: 4px; }
 
 #settings .chips.c2 { grid-template-columns: repeat(2, 1fr); }
@@ -371,4 +375,7 @@ footer { align-items: center; }
 #flightBox .row button:disabled { opacity: 0.5; }
 
 /* Zonas de toque más cómodas en el móvil */
-#followBtn, #findBtn { min-height: 36px; }
+#followBtn, #findBtn { min-height: 44px; }
+#settings button, #picker button, #flightBox button { min-height: 44px; }
+#settings .attrib { font-size: 12px; color: var(--faint); margin-top: 10px; line-height: 1.35; }
+.card:focus { outline: none; }
