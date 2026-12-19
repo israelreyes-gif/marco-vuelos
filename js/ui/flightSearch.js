@@ -49,5 +49,10 @@ export function openFlightSearch(onFound) {
   wrap.querySelector('.cancel').addEventListener('click', close);
   go.addEventListener('click', search);
   q.addEventListener('keydown', e => { if (e.key === 'Enter') search(); });
+  wrap.addEventListener('click', e => { if (e.target === wrap) close(); });
+  document.addEventListener('keydown', function esc(e) {
+    if (!wrap.isConnected) { document.removeEventListener('keydown', esc); return; }
+    if (e.key === 'Escape') close();
+  });
   q.focus();
 }

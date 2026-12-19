@@ -10,7 +10,22 @@ function load() {
   try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
 }
 
+const MAX_ENTRIES = 400;
+
+// Evita que la caché crezca sin fin en un aparato siempre encendido: quita lo caducado y, si aún sobra, lo más antiguo.
+function prune() {
+  const now = Date.now();
+  Object.keys(cache).forEach(k => {
+    if (now - cache[k].t > (cache[k].route ? OK_MS : MISS_MS)) delete cache[k];
+  });
+  const keys = Object.keys(cache);
+  if (keys.length > MAX_ENTRIES) {
+    keys.sort((a, b) => cache[a].t - cache[b].t).slice(0, keys.length - MAX_ENTRIES).forEach(k => { delete cache[k]; });
+  }
+}
+
 function save() {
+  prune();
   try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch (e) {}
 }
 

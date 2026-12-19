@@ -48,7 +48,7 @@ let selectedHex = null;
 let currentShown = null;
 let hits = [];
 let places = null;
-let loadingPlaces = false;
+let placesRetryAt = 0;
 
 document.getElementById('ver').textContent = 'v' + (window.__version || '?');
 const distLabel = document.getElementById('distLabel');
@@ -185,9 +185,9 @@ function frame() {
     }
     refreshRoute(shown);
     const level = getVoiceSetting();
-    if (level === 'full' && !places && !loadingPlaces) {
-      loadingPlaces = true;
-      loadPlaces().then(d => { places = d; }).catch(() => { loadingPlaces = false; });
+    if (level === 'full' && !places && now >= placesRetryAt) {
+      placesRetryAt = now + 60000; // si falla, se reintenta como pronto a los 60 s
+      loadPlaces().then(d => { places = d; }).catch(() => {});
     }
     announcer.check({
       now, level, phase: fv.phase, route, lost: fv.lost, ac: fv.ac, centre: fv.centre, places,

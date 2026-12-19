@@ -1,4 +1,11 @@
 const CACHE = 'marco-vuelos-shell';
+const MAX_FILES = 250;
+
+// Cada versión nueva añade sus archivos: se borran los más antiguos para que no crezca sin fin.
+async function trim(cache) {
+  const keys = await cache.keys();
+  await Promise.all(keys.slice(0, Math.max(0, keys.length - MAX_FILES)).map(k => cache.delete(k)));
+}
 
 self.addEventListener('install', () => self.skipWaiting());
 
@@ -22,7 +29,7 @@ self.addEventListener('fetch', e => {
       .then(res => {
         if (res.ok) {
           const copy = res.clone();
-          caches.open(CACHE).then(c => c.put(req, copy));
+          caches.open(CACHE).then(c => c.put(req, copy).then(() => trim(c)));
         }
         return res;
       })

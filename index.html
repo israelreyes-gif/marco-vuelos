@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Vuelos">
 <meta name="theme-color" content="#0b1220">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://israelreyes-proxy.netlify.app https://api.adsbdb.com https://www.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -36,7 +38,7 @@
     <footer><span id="stamp">--</span><button id="findBtn" type="button">Buscar vuelo</button><span id="ver"></span></footer>
   </aside>
 </main>
-<div id="banner" hidden></div>
+<div id="banner" role="status" aria-live="polite" hidden></div>
 <script>
 (async () => {
   let v = String(Date.now());

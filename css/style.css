@@ -399,3 +399,6 @@ footer { align-items: center; }
 }
 #flightBox .row button.primary { background: #1f5fae; border-color: #3b82d6; color: #fff; }
 #flightBox .row button:disabled { opacity: 0.5; }
+
+/* Zonas de toque más cómodas en el móvil */
+#followBtn, #findBtn { min-height: 36px; }
