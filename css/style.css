@@ -58,7 +58,7 @@ body {
   grid-template-rows: auto minmax(0, auto);
   align-content: center; /* en vertical, el sobrante se reparte arriba y abajo */
   gap: 12px;
-  padding: calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 12px);
+  padding: calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 12px) 10px calc(env(safe-area-inset-left) + 12px);
 }
 #radar {
   display: block;
