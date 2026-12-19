@@ -2,7 +2,7 @@
 
 Marco digital que muestra en un radar los aviones que pasan cerca de casa (centro: Rivas), con una ficha del avión más cercano. Pensado para una Raspberry Pi con pantalla, y probado primero como web en el iPhone.
 
-## Qué hace (v0.15.2)
+## Qué hace (v0.16.0)
 
 - Radar con los aviones reales en un radio de 20 millas náuticas (unos 37 km).
 - Seguimiento de un vuelo: se toca un avión en el radar (queda seleccionado) y en la ficha, arriba a la derecha, aparece «Seguir este vuelo» (también vale para el más cercano). Al seguir, el avión queda en el centro y el radar se mueve con él, con el resto de vuelos alrededor. Se dibuja la ruta con una línea, el origen (cuadrado hueco) y el destino (cuadrado verde), cada uno con su nombre y su distancia, y tu lugar si cae dentro. El zoom es automático: el alcance sigue a la menor distancia entre origen y destino (mínimo el alcance normal, máximo unos 460 km, lo que cubre la fuente), así que cerca de un aeropuerto se acerca y a mitad de ruta se aleja; pasada la mitad, el origen sale del radar y se dibuja en el borde. La ficha muestra la fase (en tierra, rodando, despegando, subiendo, crucero, descendiendo, aterrizando) en la etiqueta, la distancia a tu lugar con la dirección (N, NE, E…) cuando está fuera de tu radar, y la distancia al destino. Si deja de recibirse el avión, se queda su última posición con «sin señal». «Dejar de seguir» vuelve al modo normal. En este modo no se dibujan los aeropuertos genéricos (solo origen y destino) y los toques en el radar se ignoran. Mientras se sigue, cada consulta pide la zona alrededor del avión (hasta 250 millas náuticas, según el zoom) y, si no sale ahí, una búsqueda directa por su código.
@@ -36,9 +36,9 @@ Marco digital que muestra en un radar los aviones que pasan cerca de casa (centr
 ## Fuentes de datos (gratuitas)
 
 - Posiciones: adsb.fi (`opendata.adsb.fi/api/v2`), a través del proxy propio en Netlify (ruta `/vuelos`), porque adsb.fi no permite CORS desde el navegador. Sin clave. Límite público de 1 petición por segundo; uso personal no comercial; pide atribución.
-- Rutas: adsbdb (`api.adsbdb.com/v0/callsign`). Cada ruta se pide una vez y se guarda en el navegador (24 h si existe, 1 h si no). No todos los vuelos tienen ruta.
+- Rutas: adsbdb (`api.adsbdb.com/v0/callsign`); los nombres de ciudad vienen en inglés y se pasan al español con una tabla (`js/logic/cityNames.js`, las que no están se dejan como llegan; se puede ampliar). Cada ruta se pide una vez y se guarda en el navegador (24 h si existe, 1 h si no). No todos los vuelos tienen ruta.
 
-Se consulta cada 10 segundos. La ruta incluye las coordenadas de origen y destino (caché `mv_routes_v2`).
+Se consulta cada 10 segundos. La ruta incluye las coordenadas de origen y destino (caché `mv_routes_v3`).
 
 ## Estructura
 
@@ -68,6 +68,7 @@ Se consulta cada 10 segundos. La ruta incluye las coordenadas de origen y destin
 | `js/logic/spoken.js` | Distancias y alturas escritas para la voz, en las unidades elegidas |
 | `js/ui/followButton.js` | Botón «Seguir este vuelo» / «Dejar de seguir» |
 | `js/ui/flightSearch.js` | Ventana «Buscar vuelo»: escribir el número y empezar a seguirlo |
+| `js/logic/cityNames.js` | Tabla de nombres de ciudades en español (Londres, Lisboa, Viena…) para las rutas |
 | `js/api/findFlight.js` | Del número de vuelo al avión que está en el aire |
 | `js/logic/pick.js` | Elige el avión que se muestra |
 | `js/logic/kind.js` | Decide la silueta según categoría y modelo |

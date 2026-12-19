@@ -1,6 +1,7 @@
 import { CONFIG } from '../config.js';
+import { spanishName } from '../logic/cityNames.js';
 
-const KEY = 'mv_routes_v2';
+const KEY = 'mv_routes_v3';
 const OK_MS = 24 * 3600 * 1000;
 const MISS_MS = 3600 * 1000;
 const pending = new Map();
@@ -50,7 +51,7 @@ export function getRoute(call) {
 function endOf(o) {
   const ok = o && typeof o.latitude === 'number' && typeof o.longitude === 'number';
   return {
-    name: o ? (o.municipality || o.iata_code || o.icao_code || null) : null,
+    name: o ? spanishName(o.municipality || o.iata_code || o.icao_code || null) : null,
     lat: ok ? o.latitude : null,
     lon: ok ? o.longitude : null
   };

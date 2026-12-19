@@ -1,8 +1,9 @@
 {
-  "version": "0.15.2",
+  "version": "0.16.0",
   "modules": [
     "js/main.js",
     "js/api/findFlight.js",
+    "js/logic/cityNames.js",
     "js/ui/flightSearch.js",
     "js/config.js",
     "js/geo.js",
