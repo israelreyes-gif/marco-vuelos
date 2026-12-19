@@ -1,5 +1,5 @@
 {
-  "version": "0.9.0",
+  "version": "0.10.0",
   "modules": [
     "js/main.js",
     "js/config.js",
@@ -36,6 +36,7 @@
     "js/ui/placePicker.js",
     "js/ui/placeField.js",
     "js/logic/airports.js",
-    "js/logic/units.js"
+    "js/logic/units.js",
+    "js/radar/planeColors.js"
   ]
 }

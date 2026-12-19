@@ -16,10 +16,11 @@ export function createChipField(title, hint, options, initial) {
     chips.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   }
 
-  options.forEach(([label, v]) => {
+  options.forEach(([label, v, swatch]) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = label;
+    if (swatch) { b.classList.add('sw'); b.style.setProperty('--sw', swatch); }
     b.dataset.v = v;
     b.addEventListener('click', () => set(v));
     chips.append(b);

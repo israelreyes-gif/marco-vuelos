@@ -2,7 +2,7 @@
 
 Marco digital que muestra en un radar los aviones que pasan cerca de casa (centro: Rivas), con una ficha del avión más cercano. Pensado para una Raspberry Pi con pantalla, y probado primero como web en el iPhone.
 
-## Qué hace (v0.9.0)
+## Qué hace (v0.10.0)
 
 - Radar con los aviones reales en un radio de 20 millas náuticas (unos 37 km).
 - Ficha del más cercano: indicativo, aerolínea, ruta, distancia al lugar configurado, altitud, velocidad y modelo.
@@ -10,6 +10,7 @@ Marco digital que muestra en un radar los aviones que pasan cerca de casa (centr
 - Ocho siluetas según el tipo: jet grande, jet regional, pesado, turbohélice, avioneta, helicóptero, planeador y caza. Se eligen por la categoría del avión y por su código de modelo; sin dato sale jet grande. Un caza solo se reconoce por modelo conocido o por categoría de alto rendimiento si es militar.
 - Brújula en vivo (botón en la esquina superior izquierda del radar, solo en dispositivos con sensor): el radar gira según hacia dónde mira el móvil. Al apagarla vuelve suavemente a la orientación guardada en los ajustes. iOS pide permiso con un toque al activarla.
 - Lugar: buscador con las ciudades de más de 50.000 habitantes, las capitales y todos los países del mundo (datos de GeoNames), o elección por país y ciudad con desplegables, sin teclado (pensado para la pantalla táctil de la Raspberry). Al elegir un país el radar se centra en su capital (o ciudad principal). Cambiarlo recarga la app. Los datos están en `data/places.json` y se cargan solo al abrir el selector. Ojo: la cobertura ADS-B es menor en algunas zonas (partes de África y Asia), donde el radar puede salir vacío.
+- Color de los aviones: Auto (blanco en oscuro y azul oscuro en claro), verde, turquesa, morado, rosa o lima, cada uno con su versión para fondo oscuro y para fondo claro. Solo cambia a los aviones normales: el avión de la ficha (azul) y los raros (ámbar) siguen igual para que se distingan.
 - Unidades: se eligen por separado en Ajustes. Distancia en km, millas (mi) o millas náuticas (NM); altitud en pies (ft) o metros (m); velocidad en nudos (kt), km/h o mph. Afecta al panel y al radar: el texto de la esquina inferior izquierda indica el alcance (círculo exterior) en la unidad elegida y los círculos intermedios se ponen en números redondos de esa unidad (10 y 20 km o millas, 5 y 10 NM). Por defecto: km, ft y kt. Los datos llegan en nudos, pies y km y solo se convierten al mostrarlos (`js/logic/units.js`).
 - Aeropuertos: el radar dibuja todos los aeropuertos que caen dentro de su alcance, en cualquier lugar del mundo y sin trato especial para ninguno (grandes con el cuadrado mayor, pequeños con el menor; sin helipuertos ni cerrados). Cada nombre se escribe a la derecha del cuadrado (o a la izquierda si no cabe) y se omite si se saldría del radar o pisaría a otro, a la etiqueta del lugar o a la de «20 km». Datos de OurAirports (dominio público) repartidos en casillas de 5 x 5 grados en `data/airports/`; solo se descargan las casillas que toca el radar.
 - Modo de pantalla: oscuro, claro o dinámico. El dinámico es claro entre el amanecer y el atardecer del lugar elegido y oscuro el resto; se calcula con las coordenadas del lugar, sin red ni ubicación del dispositivo, y se reevalúa cada minuto. En modo claro, en el iPhone queda una franja oscura bajo la barra de estado para que se lea la hora.
@@ -57,6 +58,7 @@ Se consulta cada 10 segundos.
 | `js/radar/palette.js` | Colores del radar en cada modo |
 | `data/places.json` | Países y ciudades (GeoNames, CC BY 4.0), generado a partir de `all-the-cities` |
 | `data/airports/*.json` | Aeropuertos por casillas de 5 grados (OurAirports), generados con un script a partir de `airports.csv` |
+| `js/radar/planeColors.js` | Colores elegibles para los aviones normales |
 | `js/logic/units.js` | Unidades de medida: conversión, formato y círculos del radar |
 | `js/logic/airports.js` | Carga de los aeropuertos cercanos al lugar elegido |
 | `js/logic/placeSearch.js` | Búsqueda sin acentos y listados por país |
@@ -94,7 +96,7 @@ GitHub Pages desde la rama `main`, carpeta raíz: https://israelreyes-gif.github
 
 ## Pendiente
 
-Más ajustes (colores de los aviones), seguimiento de un vuelo con avisos de voz, calendario.
+Seguimiento de un vuelo con avisos de voz, calendario.
 
 ## Créditos
 

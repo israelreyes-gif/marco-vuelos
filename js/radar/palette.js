@@ -1,3 +1,5 @@
+import { planeColorFor } from './planeColors.js';
+
 // Colores del radar (el lienzo no lee el CSS) para cada modo.
 const DARK = {
   bg: '#0f182b', ring: '#2a3855', axis: '#1c2740', txt: '#8fa3c4',
@@ -9,5 +11,7 @@ const LIGHT = {
 };
 
 export function paletteFor(theme) {
-  return theme === 'light' ? LIGHT : DARK;
+  const base = theme === 'light' ? LIGHT : DARK;
+  const plane = planeColorFor(theme === 'light' ? 'light' : 'dark');
+  return plane ? { ...base, plane } : base;
 }
