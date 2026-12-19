@@ -5,7 +5,7 @@ import { KM_PER_NM, makeProjector } from './geo.js';
 import { fetchFlights } from './api/flights.js';
 import { fetchFollow } from './api/follow.js';
 import { getRoute, cachedRoute } from './api/routes.js';
-import { rareReason } from './model/aircraft.js';
+import { rareReason, normalize } from './model/aircraft.js';
 import { createStore } from './model/store.js';
 import { pickShown } from './logic/pick.js';
 import { retryDelay } from './logic/retry.js';
@@ -25,6 +25,7 @@ import { createFollowView } from './logic/followView.js';
 import { distKm, bearingDeg, dirName } from './logic/geodesy.js';
 import { attachTap } from './ui/tapSelect.js';
 import { createFollowButton } from './ui/followButton.js';
+import { openFlightSearch } from './ui/flightSearch.js';
 import { say, silence, unlockVoice, getVoiceSetting } from './logic/voice.js';
 import { loadPlaces } from './logic/placeSearch.js';
 import { getUnits } from './logic/units.js';
@@ -155,6 +156,10 @@ const followBtn = createFollowButton(() => {
   if (follow.active()) stopFollow();
   else if (currentShown) startFollow(currentShown.ac);
 });
+document.getElementById('findBtn').addEventListener('click', () => openFlightSearch(raw => {
+  store.update([raw], Date.now(), raw.hex);
+  startFollow(normalize(raw, true));
+}));
 attachTap(canvas, () => hits, hex => { if (!follow.active()) selectedHex = hex; });
 
 function frame() {

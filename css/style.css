@@ -335,3 +335,67 @@ footer {
   border: 1px solid var(--line);
   vertical-align: -1px;
 }
+
+/* Buscar vuelo por número */
+#findBtn {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--btn);
+  color: var(--muted);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+footer { align-items: center; }
+#flightBox.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 11;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--overlay);
+}
+#flightBox .card {
+  width: min(100%, 420px);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+}
+#flightBox h2 { font-size: 18px; margin-bottom: 6px; }
+#flightBox .hint { font-size: 12px; color: var(--muted); margin-bottom: 10px; line-height: 1.35; }
+#flightBox input {
+  width: 100%;
+  font: inherit;
+  font-size: 18px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text);
+  background: var(--radar-bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 8px;
+  -webkit-user-select: text;
+  user-select: text;
+}
+#flightBox .msg { font-size: 13px; color: var(--warn-fg); line-height: 1.35; margin-bottom: 8px; }
+#flightBox .msg[hidden] { display: none; }
+#flightBox .row { display: flex; gap: 8px; margin-top: 6px; }
+#flightBox .row button {
+  flex: 1;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--btn);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 6px;
+  touch-action: manipulation;
+}
+#flightBox .row button.primary { background: #1f5fae; border-color: #3b82d6; color: #fff; }
+#flightBox .row button:disabled { opacity: 0.5; }

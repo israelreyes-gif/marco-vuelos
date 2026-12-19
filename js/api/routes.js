@@ -46,6 +46,7 @@ function buildRoute(fr) {
   const b = endOf(fr.destination);
   return {
     airline: fr.airline ? fr.airline.name : null,
+    icao: fr.callsign_icao || null,
     from: a.name, fromLat: a.lat, fromLon: a.lon,
     to: b.name, toLat: b.lat, toLon: b.lon
   };

@@ -30,3 +30,7 @@ export function fetchAround(lat, lon, nm) {
 export function fetchHex(hex) {
   return request('/hex/' + encodeURIComponent(hex));
 }
+
+export function fetchCallsign(call) {
+  return request('/callsign/' + encodeURIComponent(call));
+}
