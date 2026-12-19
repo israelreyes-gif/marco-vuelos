@@ -1,10 +1,14 @@
 const EMERGENCY_SQUAWKS = ['7500', '7600', '7700'];
 
-export function normalize(r) {
+// keepGround: conserva también el avión si está en tierra (solo el que se está siguiendo).
+export function normalize(r, keepGround = false) {
   if (typeof r.lat !== 'number' || typeof r.lon !== 'number') return null;
-  if (r.alt_baro === 'ground') return null;
-  const alt = typeof r.alt_baro === 'number' ? r.alt_baro
-    : (typeof r.alt_geom === 'number' ? r.alt_geom : 0);
+  const ground = r.alt_baro === 'ground';
+  if (ground && !keepGround) return null;
+  const alt = ground ? 0 : (typeof r.alt_baro === 'number' ? r.alt_baro
+    : (typeof r.alt_geom === 'number' ? r.alt_geom : 0));
+  const rate = typeof r.baro_rate === 'number' ? r.baro_rate
+    : (typeof r.geom_rate === 'number' ? r.geom_rate : null);
   const track = typeof r.track === 'number' ? r.track : (r.true_heading || 0);
   return {
     hex: r.hex,
@@ -14,6 +18,8 @@ export function normalize(r) {
     code: r.t || '',
     cat: r.category || '',
     alt,
+    rate,
+    ground,
     gs: r.gs || 0,
     track,
     lat: r.lat,

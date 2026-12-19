@@ -4,6 +4,7 @@ import { rareReason } from '../model/aircraft.js';
 import { getUnits, ringsFor } from '../logic/units.js';
 import { makeProjector } from '../geo.js';
 import { paletteFor } from './palette.js';
+import { drawFollowLayer } from './drawFollow.js';
 
 
 function sizeForAlt(alt) {
@@ -25,7 +26,7 @@ function drawTrail(ctx, it, P, color) {
   ctx.globalAlpha = 1;
 }
 
-export function drawRadar(ctx, size, items, shown, cfg, rKm, facingDeg = 0, theme = 'dark') {
+export function drawRadar(ctx, size, items, shown, cfg, rKm, facingDeg = 0, theme = 'dark', opts = {}) {
   const COL = paletteFor(theme);
   const c = size / 2;
   const k = (size / 2 - 8) / rKm;
@@ -96,6 +97,9 @@ export function drawRadar(ctx, size, items, shown, cfg, rKm, facingDeg = 0, them
     ctx.restore();
   });
 
+  if (opts.follow) drawFollowLayer(ctx, P, k, u, COL, size, rKm, opts.follow);
+
+  const hits = [];
   const ordered = items.slice().sort((a, b) => (a === shown) - (b === shown));
   ordered.forEach(it => {
     const isShown = shown && it.ac.hex === shown.ac.hex;
@@ -103,6 +107,7 @@ export function drawRadar(ctx, size, items, shown, cfg, rKm, facingDeg = 0, them
     const color = rare ? COL.rare : (isShown ? COL.sel : COL.plane);
     const s = sizeForAlt(it.ac.alt) * u * 1.05;
     const pos = P(it.x, it.y);
+    hits.push({ hex: it.ac.hex, X: pos.X, Y: pos.Y });
     drawTrail(ctx, it, P, color);
     if (isShown) {
       ctx.strokeStyle = color;
@@ -122,10 +127,13 @@ export function drawRadar(ctx, size, items, shown, cfg, rKm, facingDeg = 0, them
     }
   });
 
-  ctx.fillStyle = COL.home;
-  ctx.beginPath();
-  ctx.arc(c, c, 4, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = COL.txt;
-  ctx.fillText(cfg.place, c + 8, c + 14);
+  if (!opts.follow) {
+    ctx.fillStyle = COL.home;
+    ctx.beginPath();
+    ctx.arc(c, c, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = COL.txt;
+    ctx.fillText(cfg.place, c + 8, c + 14);
+  }
+  return hits;
 }

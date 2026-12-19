@@ -1,8 +1,9 @@
 import './pwa/register.js';
 import './ui/lock.js';
 import { CONFIG } from './config.js';
-import { KM_PER_NM } from './geo.js';
+import { KM_PER_NM, makeProjector } from './geo.js';
 import { fetchFlights } from './api/flights.js';
+import { fetchFollow } from './api/follow.js';
 import { getRoute, cachedRoute } from './api/routes.js';
 import { rareReason } from './model/aircraft.js';
 import { createStore } from './model/store.js';
@@ -20,16 +21,26 @@ import { openSettings } from './ui/settingsPanel.js';
 import { updatePanel } from './ui/panel.js';
 import { showBanner, hideBanner } from './ui/banner.js';
 import { messageFor } from './ui/messages.js';
+import { createFollowView } from './logic/followView.js';
+import { distKm, bearingDeg, dirName } from './logic/geodesy.js';
+import { attachTap } from './ui/tapSelect.js';
+import { createFollowButton } from './ui/followButton.js';
 
 const R_KM = CONFIG.radiusNm * KM_PER_NM;
 const canvas = document.getElementById('radar');
 const ctx = canvas.getContext('2d');
-const store = createStore(CONFIG);
+const projectHome = makeProjector(CONFIG.lat, CONFIG.lon);
+const store = createStore();
+const follow = createFollowView(R_KM, CONFIG);
+const followCfg = Object.assign(Object.create(CONFIG), { markers: [] });
 loadAirports(CONFIG.lat, CONFIG.lon, R_KM).then(list => { CONFIG.markers = list; });
 let size = 0;
 let lastOk = 0;
 let shownHex = null;
 let route;
+let selectedHex = null;
+let currentShown = null;
+let hits = [];
 
 document.getElementById('ver').textContent = 'v' + (window.__version || '?');
 const distLabel = document.getElementById('distLabel');
@@ -67,15 +78,18 @@ function resize() {
 
 let pollTimer = null;
 let busy = false;
+let again = false;
 let fails = 0;
 
 async function poll() {
   busy = true;
-  const res = await fetchFlights();
+  const res = follow.active()
+    ? await fetchFollow(follow.last(), follow.queryNm(), follow.hex())
+    : await fetchFlights();
   let wait = CONFIG.pollMs;
   if (res.status === 'ok') {
     fails = 0;
-    store.update(res.aircraft, Date.now());
+    store.update(res.aircraft, Date.now(), follow.hex());
     lastOk = Date.now();
     hideBanner();
   } else if (res.status === 'limit') {
@@ -87,11 +101,12 @@ async function poll() {
     showBanner(messageFor(res.status, res.code));
   }
   busy = false;
+  if (again) { again = false; wait = 0; }
   pollTimer = setTimeout(poll, wait);
 }
 
 function pollNow() {
-  if (busy) return;
+  if (busy) { again = true; return; }
   clearTimeout(pollTimer);
   poll();
 }
@@ -112,12 +127,29 @@ function refreshRoute(shown) {
   getRoute(shown.ac.call).then(r => { if (shownHex === hex) route = r; });
 }
 
+function startFollow(ac) {
+  follow.start(ac, Date.now());
+  selectedHex = null;
+  shownHex = null;
+  pollNow();
+}
+
+function stopFollow() {
+  follow.stop();
+  selectedHex = null;
+  shownHex = null;
+  pollNow();
+}
+
+const followBtn = createFollowButton(() => {
+  if (follow.active()) stopFollow();
+  else if (currentShown) startFollow(currentShown.ac);
+});
+attachTap(canvas, () => hits, hex => { if (!follow.active()) selectedHex = hex; });
+
 function frame() {
   resize();
   const now = Date.now();
-  const items = store.positions(now).filter(i => i.d <= R_KM);
-  const shown = pickShown(items);
-  refreshRoute(shown);
   const facing = compass.tick(orientation);
   const rect = canvas.getBoundingClientRect();
   settingsBtn.place(rect);
@@ -125,13 +157,42 @@ function frame() {
     compassBtn.place(rect);
     compassBtn.update(facing);
   }
-  if (size) drawRadar(ctx, size, items, shown, CONFIG, R_KM, facing, currentTheme());
-  updatePanel({
-    shown,
-    route,
-    rare: shown ? rareReason(shown.ac) : null,
-    age: lastOk ? (now - lastOk) / 1000 : 1e9
-  });
+  const age = lastOk ? (now - lastOk) / 1000 : 1e9;
+  let items, shown, rKm, cfg, opts, view;
+  if (follow.active()) {
+    const fv = follow.frame(now, store, route);
+    rKm = fv.rKm;
+    items = store.positions(now, fv.proj, rKm > 80 ? follow.hex() : undefined).filter(i => i.d <= rKm);
+    shown = items.find(i => i.ac.hex === follow.hex());
+    if (!shown) {
+      shown = { ac: fv.ac, x: 0, y: 0, d: 0, trail: [] };
+      items.push(shown);
+    }
+    refreshRoute(shown);
+    cfg = followCfg;
+    opts = { follow: { from: fv.from, to: fv.to, home: fv.home } };
+    const away = distKm(CONFIG.lat, CONFIG.lon, fv.centre.lat, fv.centre.lon);
+    view = {
+      mode: 'follow', shown, route, age, lost: fv.lost, phase: fv.phase,
+      dist: away,
+      dir: away > R_KM ? dirName(bearingDeg(CONFIG.lat, CONFIG.lon, fv.centre.lat, fv.centre.lon)) : '',
+      toDest: fv.to ? fv.to.d : null
+    };
+  } else {
+    rKm = R_KM;
+    items = store.positions(now, projectHome).filter(i => i.d <= R_KM);
+    const sel = selectedHex ? items.find(i => i.ac.hex === selectedHex) : null;
+    if (selectedHex && !sel) selectedHex = null;
+    shown = sel || pickShown(items);
+    refreshRoute(shown);
+    cfg = CONFIG;
+    opts = {};
+    view = { mode: sel ? 'selected' : 'auto', shown, route, age, rare: shown ? rareReason(shown.ac) : null };
+  }
+  currentShown = shown;
+  followBtn.set(follow.active() ? 'Dejar de seguir' : (shown ? 'Seguir este vuelo' : null));
+  if (size) hits = drawRadar(ctx, size, items, shown, cfg, rKm, facing, currentTheme(), opts);
+  updatePanel(view);
   requestAnimationFrame(frame);
 }
 

@@ -84,10 +84,32 @@ body {
   font-weight: 600;
   padding: 3px 9px;
   border-radius: 6px;
+}
+#top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   margin-bottom: 8px;
 }
+#followBtn {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent-fg);
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#followBtn:active { background: var(--accent-bg); }
+#followBtn[hidden] { display: none; }
 .badge.near { background: var(--near-bg); color: var(--near-fg); }
 .badge.rare { background: var(--rare-bg); color: var(--rare-fg); }
+.badge.follow { background: var(--accent-bg); color: var(--accent-fg); }
 .badge.idle { background: var(--idle-bg); color: var(--muted); }
 #call { font-size: 26px; font-weight: 600; line-height: 1.15; }
 #air { font-size: 13px; color: var(--muted); margin-top: 2px; }

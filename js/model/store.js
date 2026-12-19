@@ -1,39 +1,54 @@
-import { makeProjector, advance } from '../geo.js';
+import { advance, advanceLatLon } from '../geo.js';
 import { normalize } from './aircraft.js';
 
 const MAX_TRAIL = 12;
 const MAX_AGE_SEC = 180;
 
-export function createStore(center) {
-  const project = makeProjector(center.lat, center.lon);
+// Guarda cada avión con su última posición real (lat/lon) y su estela. El proyector (a km desde
+// el centro del radar) se pasa al pedir las posiciones, así el centro puede moverse.
+export function createStore() {
   const map = new Map();
 
-  function update(rawList, nowMs) {
+  // keepHex: el avión que se sigue; se conserva aunque falte en una consulta y aunque esté en tierra.
+  function update(rawList, nowMs, keepHex) {
     const seen = new Set();
     rawList.forEach(raw => {
-      const ac = normalize(raw);
+      const ac = normalize(raw, raw.hex === keepHex);
       if (!ac) return;
       seen.add(ac.hex);
-      const p = project(ac.lat, ac.lon);
       const old = map.get(ac.hex);
       const trail = old ? old.trail : [];
-      trail.push([p.x, p.y]);
+      trail.push([ac.lat, ac.lon]);
       if (trail.length > MAX_TRAIL) trail.shift();
-      map.set(ac.hex, { ac, x: p.x, y: p.y, t: nowMs - ac.seen * 1000, trail });
+      map.set(ac.hex, { ac, t: nowMs - ac.seen * 1000, trail });
     });
-    Array.from(map.keys()).forEach(k => { if (!seen.has(k)) map.delete(k); });
+    Array.from(map.keys()).forEach(k => { if (!seen.has(k) && k !== keepHex) map.delete(k); });
   }
 
-  function positions(nowMs) {
+  // trailHex: undefined = estela de todos; un código = solo la de ese avión; null = ninguna.
+  function positions(nowMs, project, trailHex) {
     const out = [];
     map.forEach(e => {
       const dt = Math.max(0, (nowMs - e.t) / 1000);
       if (dt > MAX_AGE_SEC) return;
-      const p = advance(e.x, e.y, e.ac.track, e.ac.gs, dt);
-      out.push({ ac: e.ac, x: p.x, y: p.y, d: Math.hypot(p.x, p.y), trail: e.trail });
+      const p = project(e.ac.lat, e.ac.lon);
+      const q = advance(p.x, p.y, e.ac.track, e.ac.gs, dt);
+      const wantTrail = trailHex === undefined || trailHex === e.ac.hex;
+      const trail = wantTrail ? e.trail.map(t => { const s = project(t[0], t[1]); return [s.x, s.y]; }) : [];
+      out.push({ ac: e.ac, x: q.x, y: q.y, d: Math.hypot(q.x, q.y), trail });
     });
     return out;
   }
 
-  return { update, positions };
+  // Posición estimada ahora de un avión (lat/lon), o null si no se sabe.
+  function locate(hex, nowMs) {
+    const e = map.get(hex);
+    if (!e) return null;
+    const dt = Math.max(0, (nowMs - e.t) / 1000);
+    if (dt > MAX_AGE_SEC) return null;
+    const p = advanceLatLon(e.ac.lat, e.ac.lon, e.ac.track, e.ac.gs, dt);
+    return { lat: p.lat, lon: p.lon, ac: e.ac };
+  }
+
+  return { update, positions, locate };
 }

@@ -18,7 +18,10 @@
 <main id="app">
   <canvas id="radar" aria-label="Radar de aviones cercanos"></canvas>
   <aside id="panel">
-    <div id="badge" class="badge idle">Buscando…</div>
+    <div id="top">
+      <div id="badge" class="badge idle">Buscando…</div>
+      <button id="followBtn" type="button" hidden>Seguir este vuelo</button>
+    </div>
     <div id="call">--</div>
     <div id="air">&nbsp;</div>
     <div id="route">--</div>
@@ -26,6 +29,7 @@
       <dt id="distLabel">Distancia</dt><dd id="dist">--</dd>
       <dt>Altitud</dt><dd id="alt">--</dd>
       <dt>Velocidad</dt><dd id="spd">--</dd>
+      <dt id="destK" hidden>Al destino</dt><dd id="toDest" hidden>--</dd>
       <dt>Modelo</dt><dd id="typ">--</dd>
     </dl>
     <footer><span id="stamp">--</span><span id="ver"></span></footer>

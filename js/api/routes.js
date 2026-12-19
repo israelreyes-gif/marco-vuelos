@@ -1,6 +1,6 @@
 import { CONFIG } from '../config.js';
 
-const KEY = 'mv_routes_v1';
+const KEY = 'mv_routes_v2';
 const OK_MS = 24 * 3600 * 1000;
 const MISS_MS = 3600 * 1000;
 const pending = new Map();
@@ -32,17 +32,32 @@ export function getRoute(call) {
   return p;
 }
 
+function endOf(o) {
+  const ok = o && typeof o.latitude === 'number' && typeof o.longitude === 'number';
+  return {
+    name: o ? (o.municipality || o.iata_code || o.icao_code || null) : null,
+    lat: ok ? o.latitude : null,
+    lon: ok ? o.longitude : null
+  };
+}
+
+function buildRoute(fr) {
+  const a = endOf(fr.origin);
+  const b = endOf(fr.destination);
+  return {
+    airline: fr.airline ? fr.airline.name : null,
+    from: a.name, fromLat: a.lat, fromLon: a.lon,
+    to: b.name, toLat: b.lat, toLon: b.lon
+  };
+}
+
 async function fetchRoute(call) {
   try {
     const r = await fetch(`${CONFIG.routesBase}/${encodeURIComponent(call)}`);
     if (!r.ok && r.status !== 404) return null;
     const j = await r.json();
     const fr = j && j.response && j.response.flightroute;
-    const route = fr ? {
-      airline: fr.airline ? fr.airline.name : null,
-      from: fr.origin ? fr.origin.municipality : null,
-      to: fr.destination ? fr.destination.municipality : null
-    } : null;
+    const route = fr ? buildRoute(fr) : null;
     cache[call] = { t: Date.now(), route };
     save();
     return route;

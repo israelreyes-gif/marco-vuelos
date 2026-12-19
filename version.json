@@ -1,5 +1,5 @@
 {
-  "version": "0.10.1",
+  "version": "0.11.0",
   "modules": [
     "js/main.js",
     "js/config.js",
@@ -37,6 +37,14 @@
     "js/ui/placeField.js",
     "js/logic/airports.js",
     "js/logic/units.js",
-    "js/radar/planeColors.js"
+    "js/radar/planeColors.js",
+    "js/logic/geodesy.js",
+    "js/logic/phase.js",
+    "js/logic/autoZoom.js",
+    "js/logic/followView.js",
+    "js/api/follow.js",
+    "js/ui/tapSelect.js",
+    "js/ui/followButton.js",
+    "js/radar/drawFollow.js"
   ]
 }

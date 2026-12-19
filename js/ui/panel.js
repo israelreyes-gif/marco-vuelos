@@ -1,6 +1,6 @@
 import { getUnits, fmtDist, fmtAlt, fmtSpd } from '../logic/units.js';
 
-const IDS = ['badge', 'call', 'air', 'route', 'dist', 'alt', 'spd', 'typ', 'stamp'];
+const IDS = ['badge', 'call', 'air', 'route', 'dist', 'alt', 'spd', 'typ', 'stamp', 'destK', 'toDest'];
 const el = {};
 const last = {};
 IDS.forEach(id => { el[id] = document.getElementById(id); });
@@ -9,6 +9,13 @@ function set(id, text) {
   if (last[id] !== text) {
     el[id].textContent = text;
     last[id] = text;
+  }
+}
+
+function setHidden(id, hide) {
+  if (last['h' + id] !== hide) {
+    el[id].hidden = hide;
+    last['h' + id] = hide;
   }
 }
 
@@ -24,10 +31,16 @@ function routeText(route) {
   return route.from + ' → ' + route.to;
 }
 
+// view: { mode: 'auto' | 'selected' | 'follow', shown, route, rare, age,
+//         dist (km, si no es la del radar), dir, phase, lost, toDest (km) }
 export function updatePanel(view) {
   const un = getUnits();
   set('stamp', view.age < 1000 ? 'Datos de hace ' + Math.round(view.age) + ' s' : 'Sin datos todavía');
   const s = view.shown;
+  const follow = view.mode === 'follow';
+  const showDest = follow && view.toDest != null;
+  setHidden('destK', !showDest);
+  setHidden('toDest', !showDest);
   if (!s) {
     setBadge('Cielo despejado', 'idle');
     set('call', 'Sin aviones');
@@ -36,13 +49,17 @@ export function updatePanel(view) {
     set('dist', '--'); set('alt', '--'); set('spd', '--'); set('typ', '--');
     return;
   }
-  if (view.rare) setBadge('Raro: ' + view.rare, 'rare');
+  if (follow) setBadge(view.lost ? 'Siguiendo · sin señal' : 'Siguiendo · ' + view.phase, 'follow');
+  else if (view.rare) setBadge('Raro: ' + view.rare, 'rare');
+  else if (view.mode === 'selected') setBadge('Seleccionado', 'near');
   else setBadge('Más cercano', 'near');
   set('call', s.ac.call || s.ac.reg || s.ac.hex);
   set('air', view.route && view.route.airline ? view.route.airline : '');
   set('route', routeText(view.route));
-  set('dist', fmtDist(s.d, un.dist));
+  const km = view.dist != null ? view.dist : s.d;
+  set('dist', fmtDist(km, un.dist) + (view.dir ? ' ' + view.dir : ''));
   set('alt', fmtAlt(s.ac.alt, un.alt));
   set('spd', fmtSpd(s.ac.gs, un.spd));
   set('typ', s.ac.model || '--');
+  if (showDest) set('toDest', fmtDist(view.toDest, un.dist));
 }
