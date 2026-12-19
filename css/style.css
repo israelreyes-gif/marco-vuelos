@@ -461,16 +461,17 @@ footer { align-items: center; }
 .wizard .pageBody > :last-child, #settings.wizard .pageBody > :last-child { margin-bottom: auto; }
 .wizard .pageBody .stepNo { margin-bottom: 12px; }
 
-/* Entrada animada de la primera vez */
-.page.intro .pageHead, .page.intro .pageFoot { visibility: hidden; }
-.intro { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: auto 0; cursor: pointer; outline: none; transition: opacity 0.35s; }
-.intro.out { opacity: 0; }
-.intro svg { width: min(100%, 340px); height: auto; }
-.introSweep { transform-origin: 160px 160px; animation: introSpin 1.6s linear infinite; }
-@keyframes introSpin { to { transform: rotate(360deg); } }
-.introBlip { opacity: 0.2; animation: introBlip 1.6s linear infinite; }
-@keyframes introBlip { 0% { opacity: 1; } 70% { opacity: 0.2; } 100% { opacity: 0.2; } }
-.introTitle { font-size: 24px; font-weight: 700; margin-top: 8px; opacity: 0; animation: introIn 0.6s 1.2s forwards; }
-.introSub { font-size: 14px; color: var(--muted); margin-top: 4px; opacity: 0; animation: introIn 0.6s 1.7s forwards; }
-@keyframes introIn { to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .introSweep, .introBlip { animation: none; } }
+/* Horizontal (pantalla baja): pie en una sola línea y bienvenida en dos columnas, para que no se corte nada */
+@media (orientation: landscape) and (max-height: 520px) {
+  .pageHead { padding-top: calc(env(safe-area-inset-top) + 4px); padding-bottom: 4px; }
+  .pageBody { padding-top: 10px; padding-bottom: 10px; }
+  .pageFoot, .wizard .pageFoot { display: flex; align-items: center; gap: 14px; padding-top: 8px; padding-bottom: calc(env(safe-area-inset-bottom) + 8px); }
+  .pageFoot .dots { margin: 0; flex: 0 0 auto; }
+  .pageFoot .row { flex: 1; }
+  .stepNo { margin-bottom: 6px; }
+  .wizard .pageBody .stepNo { margin-bottom: 6px; }
+  #settings .welcome { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; align-items: center; }
+  #settings .welcome h3 { grid-column: 1 / -1; margin-bottom: 4px; }
+  #settings .welcome .art { grid-column: 1; grid-row: 2 / span 2; max-height: 38vh; margin: 0 auto; }
+  #settings .welcome .hint { grid-column: 2; margin-bottom: 8px; }
+}

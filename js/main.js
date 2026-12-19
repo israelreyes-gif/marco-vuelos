@@ -16,6 +16,7 @@ import { applyTheme, currentTheme } from './ui/theme.js';
 import { createSettingsButton } from './ui/settingsButton.js';
 import { openSettings } from './ui/settingsPanel.js';
 import { openWizard } from './ui/wizard.js';
+import { endSplash } from './ui/splash.js';
 import { updatePanel } from './ui/panel.js';
 import { showBanner, hideBanner } from './ui/banner.js';
 import { messageFor, resetMessages } from './ui/messages.js';
@@ -105,6 +106,7 @@ async function poll() {
     wait = retryDelay(fails);
     console.error(e);
   } finally {
+    endSplash(1600); // la primera vez que acaba una consulta, la app ya está lista
     busy = false;
     if (again) { again = false; wait = 0; }
     pollTimer = setTimeout(poll, wait);
@@ -245,4 +247,7 @@ poll();
 requestAnimationFrame(frame);
 
 // La primera vez en este dispositivo: bienvenida y ajustes paso a paso.
-if (!isOnboarded()) openWizard({ firstRun: true, onSave: applySaved });
+if (!isOnboarded()) {
+  openWizard({ firstRun: true, onSave: applySaved });
+  endSplash(3800); // el radar gira, sale el nombre y debajo ya está el paso 1
+}

@@ -15,8 +15,31 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="stylesheet" href="css/style.css">
 <title>Marco de vuelos</title>
+<style>
+html{background:#0b1220}
+#splash{position:fixed;inset:0;z-index:100;background:#0b1220;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .35s;color:#e6edf7;font-family:-apple-system,system-ui,"Segoe UI",sans-serif}
+#splash.out{opacity:0;pointer-events:none}
+#splash svg{width:min(80vw,340px);height:auto}
+#splash .sw{transform-origin:160px 160px;animation:spSpin 1.6s linear infinite}
+@keyframes spSpin{to{transform:rotate(360deg)}}
+#splash .bl{opacity:.2;animation:spBlip 1.6s linear infinite}
+@keyframes spBlip{0%{opacity:1}70%{opacity:.2}100%{opacity:.2}}
+#splash h1{font-size:24px;font-weight:700;margin-top:8px;opacity:0;animation:spIn .6s 1.2s forwards}
+#splash p{font-size:14px;color:#8fa3c4;margin-top:4px;opacity:0;animation:spIn .6s 1.7s forwards}
+@keyframes spIn{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#splash .sw,#splash .bl{animation:none}}
+</style>
 </head>
 <body>
+<div id="splash" role="status" aria-label="Cargando">
+<svg viewBox="0 0 320 320" aria-hidden="true"><defs><path id="jp" d="M0 -11L1.5 -8L1.5 -3L11 3L11 5L1.5 2.5L1.2 8L4.5 10.5L4.5 12L0 10.5L-4.5 12L-4.5 10.5L-1.2 8L-1.5 2.5L-11 5L-11 3L-1.5 -3L-1.5 -8Z"/></defs>
+<circle cx="160" cy="160" r="120" fill="none" stroke="#1c2740" stroke-width="1.5"/><circle cx="160" cy="160" r="80" fill="none" stroke="#1c2740" stroke-width="1.5"/><circle cx="160" cy="160" r="40" fill="none" stroke="#1c2740" stroke-width="1.5"/>
+<g class="sw"><path d="M160 160 L160 40 A120 120 0 0 0 100 56 Z" fill="#5ab0ff" opacity=".2"/><line x1="160" y1="160" x2="160" y2="40" stroke="#5ab0ff" stroke-width="2"/></g>
+<circle cx="160" cy="160" r="4.5" fill="#d9453a"/>
+<use href="#jp" class="bl" style="animation-delay:0.31s" transform="translate(249.3 127.5) rotate(90) scale(1.1)" fill="#e6edf7"/><use href="#jp" class="bl" style="animation-delay:0.67s" transform="translate(190 212) rotate(170) scale(1.1)" fill="#5ab0ff"/><use href="#jp" class="bl" style="animation-delay:1.02s" transform="translate(79.6 227.5) rotate(250) scale(1.1)" fill="#e6edf7"/><use href="#jp" class="bl" style="animation-delay:1.38s" transform="translate(102.5 111.8) rotate(330) scale(1.1)" fill="#e6edf7"/>
+</svg>
+<h1>Marco de vuelos</h1><p>los aviones de tu cielo</p>
+</div>
 <main id="app">
   <canvas id="radar" role="img" aria-label="Radar de aviones cercanos"></canvas>
   <aside id="panel">

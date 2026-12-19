@@ -4,7 +4,6 @@ import { openPage } from './page.js';
 import { wizardPlan, nextLabel, stepCounter } from '../logic/wizardPlan.js';
 import { buildSteps } from './wizardSteps.js';
 import { applyChoices } from './wizardSave.js';
-import { playIntro } from './wizardIntro.js';
 
 export function openWizard({ firstRun, onSave }) {
   const ids = wizardPlan(firstRun);
@@ -47,12 +46,6 @@ export function openWizard({ firstRun, onSave }) {
     applyChoices(values(), onSave);
     page.close();
   });
-  if (firstRun) {
-    // Primero la entrada animada (sin cabecera ni botones); al acabar, paso 1.
-    page.wrap.classList.add('intro');
-    playIntro(page.body, () => { page.wrap.classList.remove('intro'); render(true); });
-  } else {
-    render(false);
-  }
+  render(false);
   return page;
 }

@@ -1,5 +1,5 @@
 {
-  "version": "0.22.2",
+  "version": "0.23.0",
   "modules": [
     "js/main.js",
     "js/api/findFlight.js",
@@ -61,6 +61,6 @@
     "js/ui/wizard.js",
     "js/ui/wizardSteps.js",
     "js/ui/wizardSave.js",
-    "js/ui/wizardIntro.js"
+    "js/ui/splash.js"
   ]
 }
