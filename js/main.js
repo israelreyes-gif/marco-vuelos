@@ -25,7 +25,9 @@ import { createFollowView } from './logic/followView.js';
 import { distKm, bearingDeg, dirName } from './logic/geodesy.js';
 import { attachTap } from './ui/tapSelect.js';
 import { createFollowButton } from './ui/followButton.js';
-import { say, silence, unlockVoice } from './logic/voice.js';
+import { say, silence, unlockVoice, getVoiceSetting } from './logic/voice.js';
+import { loadPlaces } from './logic/placeSearch.js';
+import { getUnits } from './logic/units.js';
 import { createAnnouncer } from './logic/announcer.js';
 
 const R_KM = CONFIG.radiusNm * KM_PER_NM;
@@ -44,6 +46,8 @@ let route;
 let selectedHex = null;
 let currentShown = null;
 let hits = [];
+let places = null;
+let loadingPlaces = false;
 
 document.getElementById('ver').textContent = 'v' + (window.__version || '?');
 const distLabel = document.getElementById('distLabel');
@@ -175,7 +179,15 @@ function frame() {
       items.push(shown);
     }
     refreshRoute(shown);
-    announcer.check(fv.phase, route, fv.lost);
+    const level = getVoiceSetting();
+    if (level === 'full' && !places && !loadingPlaces) {
+      loadingPlaces = true;
+      loadPlaces().then(d => { places = d; }).catch(() => { loadingPlaces = false; });
+    }
+    announcer.check({
+      now, level, phase: fv.phase, route, lost: fv.lost, ac: fv.ac, centre: fv.centre, places,
+      dO: fv.from ? fv.from.d : null, dD: fv.to ? fv.to.d : null, units: getUnits()
+    });
     cfg = followCfg;
     opts = { follow: { from: fv.from, to: fv.to, home: fv.home } };
     const away = distKm(CONFIG.lat, CONFIG.lon, fv.centre.lat, fv.centre.lon);

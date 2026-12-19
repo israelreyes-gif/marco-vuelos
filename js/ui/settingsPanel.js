@@ -28,7 +28,7 @@ export function openSettings(onSave) {
     PLANE_COLORS.map(c => [c.label, c.id, c.swatch]), getPlaneColor());
   const voice = createChipField('Avisos de voz',
     voiceSupported()
-      ? 'Al seguir un vuelo: «vamos a despegar» y «vamos a tomar tierra».'
+      ? 'Al seguir un vuelo. Completos: despegue, aterrizaje, ciudades que sobrevuelas y aproximación al destino. Básicos: solo despegue y aterrizaje.'
       : 'Este dispositivo no tiene voz en el navegador, así que no sonará.',
     VOICE_OPTIONS, getVoiceSetting());
   const orient = createOrientationField(getOrientation());

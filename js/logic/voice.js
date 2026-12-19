@@ -1,12 +1,15 @@
 // Voz del navegador (speechSynthesis) y el ajuste «Avisos de voz».
 import { loadSettings } from '../settings/settings.js';
 
-export const VOICE_OPTIONS = [['Sí', 'on'], ['No', 'off']];
+export const VOICE_OPTIONS = [['Completos', 'full'], ['Básicos', 'basic'], ['No', 'off']];
 
 let cache = null;
 
 export function getVoiceSetting() {
-  if (!cache) cache = loadSettings().voice === 'off' ? 'off' : 'on';
+  if (!cache) {
+    const v = loadSettings().voice;
+    cache = v === 'off' || v === 'basic' ? v : 'full'; // el antiguo «on» equivale a completos
+  }
   return cache;
 }
 
@@ -30,7 +33,7 @@ export function unlockVoice() {
 }
 
 export function say(text) {
-  if (!voiceSupported() || getVoiceSetting() !== 'on') return;
+  if (!voiceSupported() || getVoiceSetting() === 'off') return;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'es-ES';
   const v = spanishVoice();

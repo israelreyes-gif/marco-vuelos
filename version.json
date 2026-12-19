@@ -1,5 +1,5 @@
 {
-  "version": "0.12.0",
+  "version": "0.13.0",
   "modules": [
     "js/main.js",
     "js/config.js",
@@ -47,6 +47,8 @@
     "js/ui/followButton.js",
     "js/radar/drawFollow.js",
     "js/logic/voice.js",
-    "js/logic/announcer.js"
+    "js/logic/announcer.js",
+    "js/logic/cityNear.js",
+    "js/logic/spoken.js"
   ]
 }
