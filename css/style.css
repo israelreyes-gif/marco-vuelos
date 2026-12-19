@@ -12,6 +12,7 @@
   --rare-bg: #5a3a05; --rare-fg: #ffc766;
   --idle-bg: #1a2338; --idle-fg: #8fa3c4;
   --warn-bg: #3a2a05; --warn-line: #7a5a10; --warn-fg: #ffd98a;
+  --on-accent: #06203d;
   --accent: #5ab0ff; --accent-bg: #12365f; --accent-fg: #8fc6ff;
   --overlay: rgba(5, 9, 18, 0.78);
 }
@@ -29,6 +30,7 @@
   --rare-bg: #fde9c7; --rare-fg: #8a5200;
   --idle-bg: #e6ebf4; --idle-fg: #5b6b88;
   --warn-bg: #fff4d6; --warn-line: #e0b84a; --warn-fg: #6b4a00;
+  --on-accent: #ffffff;
   --accent: #1f6fd1; --accent-bg: #d8e9fd; --accent-fg: #1b5fae;
   --overlay: rgba(20, 32, 58, 0.45);
 }
@@ -393,3 +395,46 @@ footer { align-items: center; }
 #followBtn, #findBtn { min-height: 44px; }
 #settings button, #about button, #picker button, #flightBox button { min-height: 44px; }
 .card:focus { outline: none; }
+
+/* Pantallas completas: aspecto de lista de ajustes (grupos redondeados, control segmentado, cabecera ligera) */
+.pageHead {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+}
+.pageHead h2 { grid-column: 2; font-size: 17px; font-weight: 700; text-align: center; }
+#settings .pageHead .back, #about .pageHead .back {
+  grid-column: 1; justify-self: start; background: transparent; border: 0; color: var(--accent);
+  font-size: 17px; font-weight: 500; padding: 0 8px 0 0; min-width: 44px;
+}
+#settings .pageHead .back:active, #about .pageHead .back:active { opacity: 0.5; }
+.pageBody { padding-top: 18px; padding-bottom: 28px; }
+
+#settings .field {
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  padding: 14px 14px 12px; margin-bottom: 14px;
+}
+#settings h3 { font-size: 13px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+#settings .hint { font-size: 13px; margin-bottom: 12px; }
+#settings .chips { gap: 4px; padding: 3px; margin-bottom: 0; background: var(--idle-bg); border-radius: 12px; }
+#settings .field .chips:last-child { margin-bottom: 0; }
+#settings .chips button { border: 0; background: transparent; border-radius: 9px; padding: 8px 4px; color: var(--text); }
+#settings .chips button.on { background: var(--accent); color: var(--on-accent); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+#settings .field .deg { margin: 12px 0 0; }
+#settings button.place {
+  display: flex; align-items: center; justify-content: space-between; width: 100%; margin: 0;
+  background: var(--idle-bg); border: 0; border-radius: 12px; padding: 12px 14px; font-size: 16px;
+}
+#settings .row { gap: 10px; margin: 0 auto; }
+#settings .row button { border-radius: 12px; font-size: 16px; font-weight: 600; min-height: 48px; }
+#settings .row button.cancel { flex: 0 0 auto; padding: 0 18px; background: transparent; border: 0; color: var(--muted); font-weight: 500; }
+#settings .row button.primary { background: var(--accent); border: 0; color: var(--on-accent); }
+
+#about details { border-radius: 16px; padding: 0 16px; margin-bottom: 12px; }
+#about summary { list-style: none; justify-content: space-between; min-height: 56px; font-size: 17px; }
+#about summary::-webkit-details-marker { display: none; }
+#about summary::after { content: '›'; font-size: 24px; font-weight: 400; color: var(--muted); transition: transform 0.15s; }
+#about details[open] summary::after { transform: rotate(90deg); }
+#about details[open] summary { margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+#about details p { font-size: 15px; line-height: 1.5; color: var(--muted); margin: 10px 0 0; }
+#about details p:last-child { margin-bottom: 16px; }
+#about .aboutVer { margin-top: 20px; }
