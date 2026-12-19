@@ -141,15 +141,23 @@ footer {
 #banner[hidden] { display: none; }
 
 @media (orientation: landscape) {
+  /* Mismo margen arriba que abajo (con la raya del iPhone cuenta el mayor) y el radar y la ficha miden lo que cabe. */
+  :root {
+    --pad-v: calc(max(env(safe-area-inset-top), env(safe-area-inset-bottom)) + 10px);
+    --avail: calc(100vh - 2 * var(--pad-v));
+  }
+  @supports (height: 100dvh) {
+    :root { --avail: calc(100dvh - 2 * var(--pad-v)); }
+  }
   #app {
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
     align-items: center;
+    padding-top: var(--pad-v);
+    padding-bottom: var(--pad-v);
   }
-  #radar { width: min(calc(100vh - 28px), 62vw); height: auto; aspect-ratio: 1; }
-  #radar { width: min(calc(100dvh - 28px), 62vw); }
-  #panel { height: calc(100vh - 28px); }
-  #panel { height: calc(100dvh - 28px); }
+  #radar { width: min(var(--avail), 62vw); height: auto; aspect-ratio: 1; }
+  #panel { height: var(--avail); }
 }
 
 #settingsBtn {
