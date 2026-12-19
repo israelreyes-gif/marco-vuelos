@@ -460,3 +460,17 @@ footer { align-items: center; }
 .wizard .pageBody > :first-child { margin-top: auto; }
 .wizard .pageBody > :last-child, #settings.wizard .pageBody > :last-child { margin-bottom: auto; }
 .wizard .pageBody .stepNo { margin-bottom: 12px; }
+
+/* Entrada animada de la primera vez */
+.page.intro .pageHead, .page.intro .pageFoot { visibility: hidden; }
+.intro { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: auto 0; cursor: pointer; outline: none; transition: opacity 0.35s; }
+.intro.out { opacity: 0; }
+.intro svg { width: min(100%, 340px); height: auto; }
+.introSweep { transform-origin: 160px 160px; animation: introSpin 1.6s linear infinite; }
+@keyframes introSpin { to { transform: rotate(360deg); } }
+.introBlip { opacity: 0.2; animation: introBlip 1.6s linear infinite; }
+@keyframes introBlip { 0% { opacity: 1; } 70% { opacity: 0.2; } 100% { opacity: 0.2; } }
+.introTitle { font-size: 24px; font-weight: 700; margin-top: 8px; opacity: 0; animation: introIn 0.6s 1.2s forwards; }
+.introSub { font-size: 14px; color: var(--muted); margin-top: 4px; opacity: 0; animation: introIn 0.6s 1.7s forwards; }
+@keyframes introIn { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .introSweep, .introBlip { animation: none; } }

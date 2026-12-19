@@ -2,7 +2,7 @@
 
 Marco digital que muestra en un radar los aviones que pasan cerca de casa (centro: Rivas), con una ficha del avión más cercano. Pensado para una Raspberry Pi con pantalla, y probado primero como web en el iPhone.
 
-## Qué hace (v0.22.1)
+## Qué hace (v0.22.2)
 
 - Radar con los aviones reales en un radio de 20 millas náuticas (unos 37 km).
 - Seguimiento de un vuelo: se toca un avión en el radar (queda seleccionado) y en la ficha, arriba a la derecha, aparece «Seguir este vuelo» (también vale para el más cercano). Al seguir, el avión queda en el centro y el radar se mueve con él, con el resto de vuelos alrededor. Se dibuja la ruta con una línea, el origen (cuadrado hueco) y el destino (cuadrado verde), cada uno con su nombre y su distancia, y tu lugar si cae dentro. El zoom es automático: el alcance sigue a la menor distancia entre origen y destino (mínimo el alcance normal, máximo unos 460 km, lo que cubre la fuente), así que cerca de un aeropuerto se acerca y a mitad de ruta se aleja; pasada la mitad, el origen sale del radar y se dibuja en el borde. La ficha muestra la fase (en tierra, rodando, despegando, subiendo, crucero, descendiendo, aterrizando) en la etiqueta, la distancia a tu lugar con la dirección (N, NE, E…) cuando está fuera de tu radar, y la distancia al destino. Si deja de recibirse el avión, se queda su última posición con «sin señal». «Dejar de seguir» vuelve al modo normal. En este modo no se dibujan los aeropuertos genéricos (solo origen y destino) y los toques en el radar se ignoran. Mientras se sigue, cada consulta pide la zona alrededor del avión (hasta 120 millas náuticas, según el zoom: pedir más trae cientos de aviones lejanos y gasta datos) y, si no sale ahí, una búsqueda directa por su código.
@@ -100,6 +100,7 @@ Se consulta cada 10 segundos. La ruta incluye las coordenadas de origen y destin
 | `js/ui/settingsButton.js` | Botón de ajustes |
 | `js/ui/settingsPanel.js` | Ajustes desde el engranaje: abre el asistente sin la bienvenida |
 | `js/ui/wizard.js` | Asistente «Siguiente, siguiente…»: la primera vez (con bienvenida, sin poder salir) y desde el engranaje |
+| `js/ui/wizardIntro.js` | Entrada animada de la primera vez (radar que barre, aviones que se encienden, nombre); dura unos 4 s y se salta tocando |
 | `js/ui/wizardSteps.js` | Contenido de cada paso del asistente |
 | `js/ui/wizardSave.js` | Guarda lo elegido en el asistente y avisa a la app |
 | `js/logic/wizardPlan.js` | Lista de pasos y nombres de los botones |

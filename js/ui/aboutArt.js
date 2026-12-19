@@ -31,7 +31,7 @@ const label = (p, x, y, t, o = {}) =>
   el(p, 'text', { x, y, fill: o.fill || TEXT, 'font-size': o.size || 12, 'text-anchor': o.anchor || 'start', 'font-weight': o.bold ? 600 : 400 }, t);
 
 // Avión con la silueta del radar. rot en grados (0 = morro arriba), size = escala (1 ≈ 22 px de largo).
-function plane(p, kind, x, y, size, rot, fill) {
+export function plane(p, kind, x, y, size, rot, fill) {
   const g = el(p, 'g', { transform: 'translate(' + x + ' ' + y + ') rotate(' + rot + ') scale(' + size + ')', fill });
   const shape = SHAPES[kind] || SHAPES.jet;
   shape.polys.forEach(poly => el(g, 'path', { d: poly.map(([a, b], i) => (i ? 'L' : 'M') + a + ' ' + b).join(' ') + 'Z' }));
