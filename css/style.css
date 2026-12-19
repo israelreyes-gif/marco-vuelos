@@ -55,7 +55,8 @@ body {
   height: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, auto);
+  align-content: center; /* en vertical, el sobrante se reparte arriba y abajo */
   gap: 12px;
   padding: calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 12px);
 }
@@ -152,6 +153,7 @@ footer {
   #app {
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
+    align-content: normal;
     align-items: center;
     padding-top: var(--pad-v);
     padding-bottom: var(--pad-v);
