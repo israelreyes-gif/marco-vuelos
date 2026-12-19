@@ -29,10 +29,6 @@ export function getOrientation() {
   return typeof o === 'number' ? o : 0;
 }
 
-export function hasOrientation() {
-  return typeof loadSettings().orientation === 'number';
-}
-
 // Lugar guardado: { name, sub, lat, lon }. Acepta el formato antiguo (solo el id).
 export function getPlace() {
   const p = loadSettings().place;

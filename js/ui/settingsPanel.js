@@ -5,7 +5,7 @@ import { createOrientationField } from './orientationField.js';
 import { DIST_OPTIONS, ALT_OPTIONS, SPD_OPTIONS, getUnits, refreshUnits } from '../logic/units.js';
 import { PLANE_COLORS, getPlaneColor, refreshPlaneColor } from '../radar/planeColors.js';
 import { VOICE_OPTIONS, getVoiceSetting, refreshVoice, voiceSupported } from '../logic/voice.js';
-import { getOrientation, hasOrientation, saveSettings, getPlace, getTheme } from '../settings/settings.js';
+import { getOrientation, saveSettings, getPlace, getTheme } from '../settings/settings.js';
 
 const THEMES = [['Oscuro', 'dark'], ['Claro', 'light'], ['Dinámico', 'auto']];
 
@@ -59,6 +59,4 @@ export function openSettings(onSave) {
     close();
   });
 
-  // Primera vez sin orientación guardada: la brújula la rellena (este toque es el gesto que iOS pide).
-  if (!hasOrientation() && orient.canMeasure) orient.measure();
 }

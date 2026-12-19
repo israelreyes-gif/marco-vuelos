@@ -1,5 +1,5 @@
 {
-  "version": "0.16.0",
+  "version": "0.17.0",
   "modules": [
     "js/main.js",
     "js/api/findFlight.js",
@@ -23,13 +23,10 @@
     "js/ui/messages.js",
     "js/ui/lock.js",
     "js/pwa/register.js",
-    "js/logic/compass.js",
     "js/settings/settings.js",
     "js/ui/orientationField.js",
     "js/ui/settingsPanel.js",
     "js/ui/settingsButton.js",
-    "js/logic/liveCompass.js",
-    "js/ui/compassButton.js",
     "js/settings/places.js",
     "js/logic/sun.js",
     "js/ui/theme.js",
