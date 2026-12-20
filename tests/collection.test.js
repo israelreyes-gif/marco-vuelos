@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 const mem = {};
 globalThis.localStorage = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } };
 const { createCollectionStore } = await import('../js/collection/store.js');
+const { createRecords } = await import('../js/collection/records.js');
 const { createSightings } = await import('../js/collection/sightings.js');
 const { airlineCode, knownAirline } = await import('../js/collection/airlines.js');
 const { photoFresh } = await import('../js/collection/photos.js');
@@ -22,7 +23,7 @@ test('el código de aerolínea sale de las 3 letras del indicativo', () => {
 test('un avión nuevo avisa una vez y luego cuenta sin avisar', () => {
   Object.keys(mem).forEach(k => delete mem[k]);
   const store = createCollectionStore();
-  const s = createSightings(store);
+  const s = createSightings(store, createRecords());
   const first = s.check([{ ac: ac() }], 0);
   assert.deepEqual(first.map(n => n.kind + ':' + n.name), ['model:Airbus A320', 'airline:Iberia']);
   assert.deepEqual(s.check([{ ac: ac() }], 3000), []);
@@ -32,7 +33,7 @@ test('un avión nuevo avisa una vez y luego cuenta sin avisar', () => {
 test('el mismo avión cuenta otra vez tras 30 minutos fuera, y otro avión suma', () => {
   Object.keys(mem).forEach(k => delete mem[k]);
   const store = createCollectionStore();
-  const s = createSightings(store);
+  const s = createSightings(store, createRecords());
   s.check([{ ac: ac() }], 0);
   s.check([{ ac: ac({ hex: 'b2' }) }], 3000);
   assert.equal(store.models().A320.n, 2);
@@ -43,7 +44,7 @@ test('el mismo avión cuenta otra vez tras 30 minutos fuera, y otro avión suma'
 test('se guarda y se recupera tras recargar; los militares no cuentan como aerolínea', () => {
   Object.keys(mem).forEach(k => delete mem[k]);
   const a = createCollectionStore();
-  createSightings(a).check([{ ac: ac({ code: 'A400', call: 'RCH123', mil: true }) }], 0);
+  createSightings(a, createRecords()).check([{ ac: ac({ code: 'A400', call: 'RCH123', mil: true }) }], 0);
   const b = createCollectionStore();
   assert.equal(b.models().A400.mil, true);
   assert.deepEqual(Object.keys(b.airlines()), []);
@@ -52,7 +53,7 @@ test('se guarda y se recupera tras recargar; los militares no cuentan como aerol
 test('el indicativo sin aerolínea conocida se apunta con su código y aprende el nombre de la ruta', () => {
   Object.keys(mem).forEach(k => delete mem[k]);
   const store = createCollectionStore();
-  const s = createSightings(store);
+  const s = createSightings(store, createRecords());
   const n = s.check([{ ac: ac({ call: 'XYZ99', code: '' }) }], 0);
   assert.deepEqual(n.map(x => x.name), ['XYZ']);
   s.learn('XYZ99', 'Xyz Air');
@@ -63,4 +64,24 @@ test('la foto guardada caduca a las 24 horas', () => {
   assert.equal(photoFresh({ pt: 1000 }, 1000 + 23 * 3600000), true);
   assert.equal(photoFresh({ pt: 1000 }, 1000 + 25 * 3600000), false);
   assert.equal(photoFresh({}, 5), false);
+});
+
+test('los récords guardan el mejor valor, ignoran datos absurdos y cuentan por día y hora', () => {
+  Object.keys(mem).forEach(k => delete mem[k]);
+  const r = createRecords();
+  const t = new Date(2026, 11, 20, 14, 30).getTime();
+  r.see(ac({ alt: 30000, gs: 450 }), 20, t, 'Airbus A320');
+  r.see(ac({ alt: 38000, gs: 500, hex: 'b' }), 10, t, 'Boeing 737-800');
+  r.see(ac({ alt: 99999, gs: 5000, hex: 'c' }), 5, t, 'Raro');
+  const b = r.get().best;
+  assert.equal(b.highest.v, 38000);
+  assert.equal(b.fastest.v, 500);
+  assert.equal(b.closest.v, 5);
+  assert.equal(b.lowest.v, 30000);
+  r.count(t); r.count(t); r.count(t - 86400000);
+  assert.equal(r.lastDays(t, 1), 2);
+  assert.equal(r.lastDays(t, 7), 3);
+  assert.equal(r.get().hours[14], 3);
+  assert.equal(r.get().busiest.n, 2);
+  assert.equal(createRecords().get().best.highest.v, 38000);
 });

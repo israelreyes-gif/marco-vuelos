@@ -6,7 +6,7 @@ import { modelName } from './models.js';
 const EVERY_MS = 2000;
 const REVISIT_MS = 30 * 60 * 1000;
 
-export function createSightings(store) {
+export function createSightings(store, records) {
   const seen = new Map();
   let last = -EVERY_MS;
 
@@ -15,10 +15,12 @@ export function createSightings(store) {
     if (now - last < EVERY_MS) return [];
     last = now;
     const news = [];
-    items.forEach(({ ac }) => {
+    items.forEach(({ ac, d }) => {
+      records.see(ac, d, now, ac.code ? modelName(ac.code, ac.model) : '');
       const t = seen.get(ac.hex);
       seen.set(ac.hex, now);
       if (t !== undefined && now - t < REVISIT_MS) return;
+      records.count(now);
       const base = { hex: ac.hex, reg: ac.reg };
       if (ac.code) {
         const name = modelName(ac.code, ac.model);

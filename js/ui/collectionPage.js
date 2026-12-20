@@ -4,6 +4,7 @@ import { modelCard, airlineRow, isRecent } from './collectionCards.js';
 import { modelCatalog } from '../collection/models.js';
 import { airlineCatalog, knownAirline } from '../collection/airlines.js';
 import { fillPhotos } from '../collection/photos.js';
+import { buildRecords } from './recordsView.js';
 
 const MAX_PHOTOS = 40;
 
@@ -20,7 +21,7 @@ function alphabetical(list) {
   return list.slice().sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
 }
 
-export function openCollection(store) {
+export function openCollection(store, records) {
   const page = openPage({ id: 'collection', title: 'Colección' });
   const tabs = document.createElement('div');
   tabs.className = 'ctabs';
@@ -35,7 +36,7 @@ export function openCollection(store) {
 
   let tab = 'models';
   const btn = {};
-  [['models', 'Aviones'], ['airlines', 'Aerolíneas']].forEach(([id, label]) => {
+  [['models', 'Aviones'], ['airlines', 'Aerolíneas'], ['records', 'Récords']].forEach(([id, label]) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.setAttribute('role', 'tab');
@@ -48,11 +49,17 @@ export function openCollection(store) {
     const now = Date.now();
     const m = store.models(), a = store.airlines();
     Object.keys(btn).forEach(id => {
-      const n = Object.keys(id === 'models' ? m : a).length;
-      btn[id].b.textContent = btn[id].label + ' ' + n;
+      const n = id === 'records' ? '' : ' ' + Object.keys(id === 'models' ? m : a).length;
+      btn[id].b.textContent = btn[id].label + n;
       btn[id].b.classList.toggle('on', id === tab);
       btn[id].b.setAttribute('aria-selected', String(id === tab));
     });
+    if (tab === 'records') {
+      sum.textContent = 'Récords y estadísticas de los aviones que pasan por tu radar.';
+      list.className = '';
+      list.replaceChildren(buildRecords(records, store, now));
+      return;
+    }
     const frag = document.createDocumentFragment();
     let missing = 0;
     if (tab === 'models') {

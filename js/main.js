@@ -33,6 +33,7 @@ import { createWatchdog } from './logic/watchdog.js';
 import { startUpdater } from './logic/updater.js';
 import { createCollectionStore } from './collection/store.js';
 import { createSightings } from './collection/sightings.js';
+import { createRecords } from './collection/records.js';
 import { createCollectionButton } from './ui/collectionButton.js';
 import { openCollection } from './ui/collectionPage.js';
 import { toast } from './ui/toast.js';
@@ -45,7 +46,8 @@ const store = createStore();
 const follow = createFollowView(R_KM, CONFIG);
 const announcer = createAnnouncer(say);
 const collection = createCollectionStore();
-const sightings = createSightings(collection);
+const records = createRecords();
+const sightings = createSightings(collection, records);
 const followCfg = Object.assign(Object.create(CONFIG), { markers: [] });
 loadAirports(CONFIG.lat, CONFIG.lon, R_KM).then(list => { CONFIG.markers = list; });
 let size = 0;
@@ -70,7 +72,7 @@ const applySaved = r => {
   applyTheme(r.theme, CONFIG.lat, CONFIG.lon);
 };
 const settingsBtn = createSettingsButton(() => openSettings(applySaved));
-const collectionBtn = createCollectionButton(() => openCollection(collection));
+const collectionBtn = createCollectionButton(() => openCollection(collection, records));
 
 function resize() {
   const w = Math.round(canvas.getBoundingClientRect().width);
