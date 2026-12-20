@@ -1,5 +1,5 @@
 {
-  "version": "0.24.1",
+  "version": "0.25.0",
   "modules": [
     "js/main.js",
     "js/api/findFlight.js",
@@ -70,6 +70,8 @@
     "js/ui/collectionCards.js",
     "js/ui/collectionPage.js",
     "js/ui/collectionButton.js",
-    "js/ui/toast.js"
+    "js/ui/toast.js",
+    "js/collection/wiki.js",
+    "js/collection/wikiTitles.js"
   ]
 }

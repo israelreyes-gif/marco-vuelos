@@ -64,3 +64,11 @@ test('la foto guardada caduca a las 24 horas', () => {
   assert.equal(photoFresh({ pt: 1000 }, 1000 + 25 * 3600000), false);
   assert.equal(photoFresh({}, 5), false);
 });
+
+test('la foto de Wikipedia dura 7 días y la de Planespotters 24 horas', async () => {
+  const { wikiTitle } = await import('../js/collection/wikiTitles.js');
+  assert.equal(wikiTitle('A320'), 'Airbus A320 family');
+  assert.equal(wikiTitle('ZZZZ'), null);
+  assert.equal(photoFresh({ pt: 1, photo: { life: 7 * 24 * 3600000 } }, 5 * 24 * 3600000), true);
+  assert.equal(photoFresh({ pt: 1, photo: {} }, 5 * 24 * 3600000), false);
+});
