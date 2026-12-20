@@ -1,10 +1,6 @@
-// Fotos reales: de Wikipedia para los modelos y, si no hay, de Planespotters (también para las aerolíneas).
-// Planespotters (gratis, sin clave). Reglas de su API: se envía el Origin de la página,
+// Fotos reales de Planespotters (gratis, sin clave). Reglas de su API: se envía el Origin de la página,
 // se enseña el nombre del fotógrafo junto a la foto y la foto enlaza a su página. Las imágenes NO se guardan
 // en el dispositivo (solo se muestran) y la respuesta se guarda como mucho 24 horas.
-import { fetchWikiPhoto } from './wiki.js';
-import { wikiTitle } from './wikiTitles.js';
-
 const API = 'https://api.planespotters.net/pub/photos/hex/';
 const DAY_MS = 24 * 3600 * 1000;
 const FETCH_MS = 8000;
@@ -30,19 +26,14 @@ export async function fetchPhoto(hex) {
 
 // ¿La respuesta guardada sigue valiendo? (24 h)
 export function photoFresh(e, now) {
-  return !!e.pt && now - e.pt < ((e.photo && e.photo.life) || DAY_MS);
+  return !!e.pt && now - e.pt < DAY_MS;
 }
 
 // Rellena las fotos que falten, de una en una y con pausa, para no cargar la API.
 export async function fillPhotos(entries, store, now, onUpdate) {
   for (const { kind, code, e } of entries) {
     if (photoFresh(e, now) || !e.hex) continue;
-    const title = kind === 'models' ? wikiTitle(code) : null;
-    let p = title ? await fetchWikiPhoto(title) : null;
-    if (!p) {
-      const q = await fetchPhoto(e.hex);
-      p = q === undefined && p === undefined ? undefined : q;
-    }
+    const p = await fetchPhoto(e.hex);
     if (p === undefined) continue;
     store.patch(kind, code, { photo: p, pt: Date.now() });
     onUpdate(kind, code);
