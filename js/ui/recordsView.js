@@ -71,6 +71,5 @@ export function buildRecords(records, collection, now) {
   root.append(el('h3', 'rh', 'Horas con más tráfico'), hoursChart(data.hours));
   root.append(el('h3', 'rh', 'Los más vistos'),
     top(collection.models(), 'Modelos', 3), top(collection.airlines(), 'Aerolíneas', 3));
-  root.append(el('p', 'aboutVer', 'Cuenta desde el ' + new Date(data.since).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' }) + '.'));
   return root;
 }
