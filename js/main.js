@@ -67,7 +67,8 @@ if (distLabel) distLabel.textContent = 'Distancia a ' + CONFIG.place;
 let orientation = getOrientation();
 applyTheme(getTheme(), CONFIG.lat, CONFIG.lon);
 const applySaved = r => {
-  if (r.placeChanged) { location.reload(); return; }
+  // Con un pequeño retraso: si no, el «volver» del historial al cerrar los ajustes cancela la recarga.
+  if (r.placeChanged) { setTimeout(() => location.reload(), 350); return; }
   orientation = r.orientation;
   applyTheme(r.theme, CONFIG.lat, CONFIG.lon);
 };
