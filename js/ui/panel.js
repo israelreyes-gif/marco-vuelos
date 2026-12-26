@@ -37,7 +37,7 @@ function routeText(route) {
   return route.from + ' → ' + route.to;
 }
 
-// view: { mode: 'auto' | 'selected' | 'follow', shown, route, rare, age,
+// view: { mode: 'auto' | 'selected' | 'follow', shown, route, rare, special, age,
 //         dist (km, si no es la del radar), dir, phase, lost, toDest (km) }
 // Texto del radar para el lector de pantalla: cambia solo al cambiar el avión mostrado.
 function setRadarLabel(text) {
@@ -65,6 +65,7 @@ export function updatePanel(view) {
   }
   if (follow) setBadge(view.lost ? 'Siguiendo · sin señal' : 'Siguiendo · ' + view.phase, 'follow');
   else if (view.rare) setBadge('Raro: ' + view.rare, 'rare');
+  else if (view.special) setBadge('Especial: ' + view.special, 'special');
   else if (view.mode === 'selected') setBadge('Seleccionado', 'near');
   else setBadge('Más cercano', 'near');
   set('call', s.ac.call || s.ac.reg || s.ac.hex);

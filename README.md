@@ -2,7 +2,7 @@
 
 Marco digital que muestra en un radar los aviones que pasan cerca de casa (centro: Rivas), con una ficha del avión más cercano. Pensado para una Raspberry Pi con pantalla, y probado primero como web en el iPhone.
 
-## Qué hace (v0.27.3)
+## Qué hace (v0.28.0)
 
 - Radar con los aviones reales en un radio de 20 millas náuticas (unos 37 km).
 - Seguimiento de un vuelo: se toca un avión en el radar (queda seleccionado) y en la ficha, arriba a la derecha, aparece «Seguir este vuelo» (también vale para el más cercano). Al seguir, el avión queda en el centro y el radar se mueve con él, con el resto de vuelos alrededor. Se dibuja la ruta con una línea, el origen (cuadrado hueco) y el destino (cuadrado verde), cada uno con su nombre y su distancia, y tu lugar si cae dentro. El zoom es automático: el alcance sigue a la menor distancia entre origen y destino (mínimo el alcance normal, máximo unos 460 km, lo que cubre la fuente), así que cerca de un aeropuerto se acerca y a mitad de ruta se aleja; pasada la mitad, el origen sale del radar y se dibuja en el borde. La ficha muestra la fase (en tierra, rodando, despegando, subiendo, crucero, descendiendo, aterrizando) en la etiqueta, la distancia a tu lugar con la dirección (N, NE, E…) cuando está fuera de tu radar, y la distancia al destino. Si deja de recibirse el avión, se queda su última posición con «sin señal». «Dejar de seguir» vuelve al modo normal. En este modo no se dibujan los aeropuertos genéricos (solo origen y destino) y los toques en el radar se ignoran. Mientras se sigue, cada consulta pide la zona alrededor del avión (hasta 120 millas náuticas, según el zoom: pedir más trae cientos de aviones lejanos y gasta datos) y, si no sale ahí, una búsqueda directa por su código.
@@ -12,6 +12,7 @@ Marco digital que muestra en un radar los aviones que pasan cerca de casa (centr
 - Foto en la ficha: a la izquierda del indicativo, la aerolínea y la ruta, la foto real del avión que se muestra (el más cercano, el seleccionado o el que se sigue), de Planespotters, con «Foto: nombre del fotógrafo» sobre la propia foto y enlazada a su página. Se pide una vez por avión y se recuerda 24 h solo en memoria (las imágenes no se guardan); si no hay foto o falla la red, el hueco no se muestra. Es la foto de ese avión concreto, no siempre con su pintura actual (`js/ui/panelPhoto.js`).
 - En vertical el radar y la ficha tienen el mismo ancho, y la ficha lleva los espacios ajustados (foto de 124 px) para que quepa entera sin desplazarse en los móviles grandes (iPhone Pro Max); en una pantalla más baja la ficha se desplaza.
 - Si aparece un avión raro (emergencia 7500/7600/7700 o militar), la ficha se queda con él hasta que sale del radar.
+- Aviones especiales (A380, Beluga, BelugaXL, An-124, An-225, Dreamlifter, Concorde y 747): se pintan en morado, la ficha muestra «Especial: modelo» y tienen prioridad sobre el más cercano, pero no sobre un raro. La lista está en `js/logic/special.js` (por código OACI del tipo).
 - Ocho siluetas según el tipo: jet grande, jet regional, pesado, turbohélice, avioneta, helicóptero, planeador y caza. Se eligen por la categoría del avión y por su código de modelo; sin dato sale jet grande. Un caza solo se reconoce por modelo conocido o por categoría de alto rendimiento si es militar.
 - Lugar: buscador con las ciudades de más de 50.000 habitantes, las capitales y todos los países del mundo (datos de GeoNames), o elección por país y ciudad con desplegables, sin teclado (pensado para la pantalla táctil de la Raspberry). Al elegir un país el radar se centra en su capital (o ciudad principal). Cambiarlo recarga la app. Los datos están en `data/places.json` y se cargan solo al abrir el selector. Ojo: la cobertura ADS-B es menor en algunas zonas (partes de África y Asia), donde el radar puede salir vacío.
 - Color de los aviones: Auto (blanco en oscuro y azul oscuro en claro), verde, turquesa, morado, rosa o lima, cada uno con su versión para fondo oscuro y para fondo claro. Solo cambia a los aviones normales: el avión de la ficha (azul) y los raros (ámbar) siguen igual para que se distingan.
@@ -80,7 +81,8 @@ Se consulta cada 10 segundos. La ruta incluye las coordenadas de origen y destin
 | `js/ui/flightSearch.js` | Ventana «Buscar vuelo»: escribir el número y empezar a seguirlo |
 | `js/logic/cityNames.js` | Tabla de nombres de ciudades en español (Londres, Lisboa, Viena…) para las rutas |
 | `js/api/findFlight.js` | Del número de vuelo al avión que está en el aire |
-| `js/logic/pick.js` | Elige el avión que se muestra |
+| `js/logic/pick.js` | Elige el avión que se muestra (raro, luego especial, luego el más cercano) |
+| `js/logic/special.js` | Lista de modelos especiales (A380, Beluga, 747...) |
 | `js/logic/kind.js` | Decide la silueta según categoría y modelo |
 | `js/ui/dialog.js` | Ventanas: anuncio al lector de pantalla, Escape, foco dentro y devolución del foco |
 | `js/logic/watchdog.js` | Vigilante: recarga la app si el dibujo falla sin parar |

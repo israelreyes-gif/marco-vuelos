@@ -1,5 +1,5 @@
 {
-  "version": "0.27.3",
+  "version": "0.28.0",
   "modules": [
     "js/main.js",
     "js/api/findFlight.js",
@@ -73,6 +73,7 @@
     "js/ui/toast.js",
     "js/collection/records.js",
     "js/ui/recordsView.js",
-    "js/ui/panelPhoto.js"
+    "js/ui/panelPhoto.js",
+    "js/logic/special.js"
   ]
 }

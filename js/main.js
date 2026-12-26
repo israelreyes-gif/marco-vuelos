@@ -6,6 +6,7 @@ import { fetchFlights } from './api/flights.js';
 import { fetchFollow } from './api/follow.js';
 import { getRoute, cachedRoute, retryDue } from './api/routes.js';
 import { rareReason, normalize } from './model/aircraft.js';
+import { specialName } from './logic/special.js';
 import { createStore } from './model/store.js';
 import { pickShown } from './logic/pick.js';
 import { retryDelay } from './logic/retry.js';
@@ -237,7 +238,7 @@ function draw() {
     refreshRoute(shown);
     cfg = CONFIG;
     opts = {};
-    view = { mode: sel ? 'selected' : 'auto', shown, route, age, rare: shown ? rareReason(shown.ac) : null };
+    view = { mode: sel ? 'selected' : 'auto', shown, route, age, rare: shown ? rareReason(shown.ac) : null, special: shown ? specialName(shown.ac) : null };
   }
   currentShown = shown;
   followBtn.set(follow.active() ? 'Dejar de seguir' : (shown ? 'Seguir este vuelo' : null));

@@ -104,3 +104,16 @@ test('foto de la ficha: una petición por avión, oculta si no hay foto y reinte
   now += 61000; answer = { src: 'u2', link: 'l2', by: '' }; ph.show('c3'); await new Promise(r => setTimeout(r, 5));
   assert.equal(calls, 4); assert.equal(els.credit.textContent, 'Planespotters');
 });
+
+import { pickShown } from '../js/logic/pick.js';
+import { specialName } from '../js/logic/special.js';
+
+test('especiales: se reconocen y tienen prioridad sobre el más cercano, no sobre un raro', () => {
+  const mk = (hex, d, extra) => ({ d, ac: { hex, code: 'A320', squawk: '', emergency: 'none', mil: false, ...extra } });
+  assert.equal(specialName({ code: 'A388' }), 'Airbus A380');
+  assert.equal(specialName({ code: 'A320' }), null);
+  const near = mk('n', 1), big = mk('s', 20, { code: 'A388' }), mil = mk('m', 30, { mil: true });
+  assert.equal(pickShown([near, big]).ac.hex, 's');
+  assert.equal(pickShown([near, big, mil]).ac.hex, 'm');
+  assert.equal(pickShown([near]).ac.hex, 'n');
+});
