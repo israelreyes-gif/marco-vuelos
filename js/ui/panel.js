@@ -1,5 +1,6 @@
 import { kindOf, kindLabel } from '../logic/kind.js';
 import { getUnits, fmtDist, fmtAlt, fmtSpd } from '../logic/units.js';
+import { createPanelPhoto } from './panelPhoto.js';
 
 const IDS = ['badge', 'call', 'air', 'route', 'dist', 'alt', 'spd', 'kind', 'typ', 'stamp', 'destK', 'toDest'];
 const el = {};
@@ -7,6 +8,8 @@ const last = {};
 const radar = document.getElementById('radar');
 let radarLabel = '';
 IDS.forEach(id => { el[id] = document.getElementById(id); });
+const photoLink = document.getElementById('photo');
+const photo = createPanelPhoto({ root: photoLink, img: photoLink.querySelector('img'), link: photoLink, credit: document.getElementById('credit') });
 
 function set(id, text) {
   if (last[id] !== text) {
@@ -51,6 +54,7 @@ export function updatePanel(view) {
   const showDest = follow && view.toDest != null;
   setHidden('destK', !showDest);
   setHidden('toDest', !showDest);
+  photo.show(s ? s.ac.hex : null);
   if (!s) {
     setBadge('Cielo despejado', 'idle');
     set('call', 'Sin aviones');

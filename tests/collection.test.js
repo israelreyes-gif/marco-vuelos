@@ -85,3 +85,22 @@ test('los récords guardan el mejor valor, ignoran datos absurdos y cuentan por 
   assert.equal(r.get().busiest.n, 2);
   assert.equal(createRecords().get().best.highest.v, 38000);
 });
+
+test('foto de la ficha: una petición por avión, oculta si no hay foto y reintenta si falla', async () => {
+  const { createPanelPhoto } = await import('../js/ui/panelPhoto.js');
+  const mk = () => ({ root: { hidden: true }, img: { src: '', removeAttribute() { this.src = ''; }, addEventListener() {} }, link: { href: '' }, credit: { textContent: '' } });
+  const els = mk();
+  let calls = 0; let answer = { src: 'u', link: 'l', by: 'Ana' }; let now = 1000;
+  const ph = createPanelPhoto(els, async () => { calls += 1; return answer; }, () => now);
+  ph.show('a1'); await new Promise(r => setTimeout(r, 5));
+  assert.equal(els.root.hidden, false); assert.equal(els.credit.textContent, 'Foto: Ana'); assert.equal(calls, 1);
+  ph.show('a1'); ph.show('a1'); assert.equal(calls, 1);
+  ph.show(null); assert.equal(els.root.hidden, true);
+  ph.show('a1'); assert.equal(els.root.hidden, false); assert.equal(calls, 1);
+  answer = null; ph.show('b2'); await new Promise(r => setTimeout(r, 5));
+  assert.equal(els.root.hidden, true);
+  answer = undefined; ph.show('c3'); await new Promise(r => setTimeout(r, 5)); assert.equal(calls, 3);
+  ph.show('c3'); assert.equal(calls, 3);
+  now += 61000; answer = { src: 'u2', link: 'l2', by: '' }; ph.show('c3'); await new Promise(r => setTimeout(r, 5));
+  assert.equal(calls, 4); assert.equal(els.credit.textContent, 'Planespotters');
+});
