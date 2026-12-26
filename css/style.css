@@ -64,7 +64,7 @@ body {
 }
 #radar {
   display: block;
-  width: min(100%, 55vh);
+  width: min(100%, 55vh, 380px); /* tope: así la ficha cabe entera sin desplazarse en los móviles grandes */
   aspect-ratio: 1;
   justify-self: center;
   background: var(--radar-bg);
@@ -75,7 +75,7 @@ body {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 14px;
-  padding: 14px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -95,7 +95,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 #followBtn {
   font: inherit;
@@ -146,17 +146,17 @@ body {
 #call { font-size: 26px; font-weight: 600; line-height: 1.15; }
 #air { font-size: 13px; color: var(--muted); margin-top: 2px; }
 #route { font-size: 15px; margin: 8px 0 0; }
-dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 12px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
 .cell[hidden] { display: none; }
 dt { font-size: 12px; color: var(--muted); }
 dd { font-size: 16px; font-weight: 600; margin-top: 2px; }
 dt, dd { min-width: 0; }
 footer {
   margin-top: auto;
-  padding-top: 14px;
+  padding-top: 10px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 #meta { display: flex; justify-content: center; gap: 6px; font-size: 12px; color: var(--faint); }
 #banner {
