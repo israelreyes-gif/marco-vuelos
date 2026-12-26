@@ -62,7 +62,7 @@ let placesRetryAt = 0;
 
 document.getElementById('ver').textContent = 'v' + (window.__version || '?');
 const distLabel = document.getElementById('distLabel');
-if (distLabel) distLabel.textContent = 'Distancia a ' + CONFIG.place;
+if (distLabel) distLabel.textContent = 'Distancia';
 
 let orientation = getOrientation();
 applyTheme(getTheme(), CONFIG.lat, CONFIG.lon);

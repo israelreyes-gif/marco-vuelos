@@ -116,10 +116,12 @@ body {
 .badge.rare { background: var(--rare-bg); color: var(--rare-fg); }
 .badge.follow { background: var(--accent-bg); color: var(--accent-fg); }
 .badge.idle { background: var(--idle-bg); color: var(--muted); }
-#head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: start; }
+#head { display: flex; align-items: flex-start; gap: 12px; }
+#who { flex: 1; min-width: 0; }
 #photo {
   position: relative;
   display: block;
+  flex: none;
   width: 140px;
   aspect-ratio: 3 / 2;
   border-radius: 8px;
@@ -143,19 +145,20 @@ body {
 }
 #call { font-size: 26px; font-weight: 600; line-height: 1.15; }
 #air { font-size: 13px; color: var(--muted); margin-top: 2px; }
-#route { font-size: 15px; margin: 8px 0 12px; }
-dl { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; }
-dt { font-size: 12px; color: var(--muted); margin-top: 6px; }
-dd { font-size: 16px; font-weight: 600; grid-column: auto; }
+#route { font-size: 15px; margin: 8px 0 0; }
+dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.cell[hidden] { display: none; }
+dt { font-size: 12px; color: var(--muted); }
+dd { font-size: 16px; font-weight: 600; margin-top: 2px; }
 dt, dd { min-width: 0; }
 footer {
   margin-top: auto;
-  padding-top: 10px;
+  padding-top: 14px;
   display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  color: var(--faint);
+  flex-direction: column;
+  gap: 8px;
 }
+#meta { display: flex; justify-content: center; gap: 6px; font-size: 12px; color: var(--faint); }
 #banner {
   margin-top: 10px;
   padding: 8px 12px;
@@ -187,6 +190,12 @@ footer {
   }
   #radar { width: min(var(--avail), 62vw); height: auto; aspect-ratio: 1; }
   #panel { height: var(--avail); }
+  /* Pantalla baja: tres columnas de datos y el pie en una sola fila, para que quepa sin desplazarse. */
+  dl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; margin-top: 10px; padding-top: 10px; }
+  footer { flex-direction: row; align-items: center; gap: 12px; padding-top: 10px; }
+  .cell.wide { grid-column: span 2; }
+  #findBtn { flex: 1; }
+  #meta { flex: none; }
 }
 
 #settingsBtn {
@@ -355,8 +364,9 @@ footer {
 /* Buscar vuelo por número */
 #findBtn {
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
+  width: 100%;
   padding: 5px 11px;
   border-radius: 8px;
   border: 1px solid var(--line);
@@ -365,7 +375,6 @@ footer {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-footer { align-items: center; }
 #flightBox.overlay {
   position: fixed;
   inset: 0;

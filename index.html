@@ -48,24 +48,27 @@ html{background:#0b1220}
       <button id="followBtn" type="button" hidden>Seguir este vuelo</button>
     </div>
     <div id="head">
+      <a id="photo" href="#" target="_blank" rel="noopener noreferrer" aria-label="Foto del avión (Planespotters)" hidden><img alt="" referrerpolicy="origin"><span id="credit"></span></a>
       <div id="who">
         <div id="call">--</div>
         <div id="air">&nbsp;</div>
         <div id="route">--</div>
       </div>
-      <a id="photo" href="#" target="_blank" rel="noopener noreferrer" aria-label="Foto del avión (Planespotters)" hidden><img alt="" referrerpolicy="origin"><span id="credit"></span></a>
     </div>
     <dl>
-      <dt id="distLabel">Distancia</dt><dd id="dist">--</dd>
-      <dt>Altitud</dt><dd id="alt">--</dd>
-      <dt>Velocidad</dt><dd id="spd">--</dd>
-      <dt id="destK" hidden>Al destino</dt><dd id="toDest" hidden>--</dd>
-      <dt>Tipo</dt><dd id="kind">--</dd>
-      <dt>Modelo</dt><dd id="typ">--</dd>
+      <div class="cell"><dt id="distLabel">Distancia</dt><dd id="dist">--</dd></div>
+      <div class="cell"><dt>Altitud</dt><dd id="alt">--</dd></div>
+      <div class="cell"><dt>Velocidad</dt><dd id="spd">--</dd></div>
+      <div class="cell" id="destCell" hidden><dt id="destK">Al destino</dt><dd id="toDest">--</dd></div>
+      <div class="cell"><dt>Tipo</dt><dd id="kind">--</dd></div>
+      <div class="cell wide"><dt>Modelo</dt><dd id="typ">--</dd></div>
     </dl>
     <div id="banner" role="status" aria-live="polite" hidden></div>
     <div id="toast" role="status" aria-live="polite" hidden></div>
-    <footer><span id="stamp">--</span><button id="findBtn" type="button">Buscar vuelo</button><span id="ver"></span></footer>
+    <footer>
+      <button id="findBtn" type="button">Buscar vuelo</button>
+      <p id="meta"><span id="stamp">--</span><span aria-hidden="true">·</span><span id="ver"></span></p>
+    </footer>
   </aside>
 </main>
 <script>

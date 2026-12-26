@@ -2,7 +2,7 @@ import { kindOf, kindLabel } from '../logic/kind.js';
 import { getUnits, fmtDist, fmtAlt, fmtSpd } from '../logic/units.js';
 import { createPanelPhoto } from './panelPhoto.js';
 
-const IDS = ['badge', 'call', 'air', 'route', 'dist', 'alt', 'spd', 'kind', 'typ', 'stamp', 'destK', 'toDest'];
+const IDS = ['badge', 'call', 'air', 'route', 'dist', 'alt', 'spd', 'kind', 'typ', 'stamp', 'destCell', 'toDest'];
 const el = {};
 const last = {};
 const radar = document.getElementById('radar');
@@ -52,8 +52,7 @@ export function updatePanel(view) {
   const s = view.shown;
   const follow = view.mode === 'follow';
   const showDest = follow && view.toDest != null;
-  setHidden('destK', !showDest);
-  setHidden('toDest', !showDest);
+  setHidden('destCell', !showDest);
   photo.show(s ? s.ac.hex : null);
   if (!s) {
     setBadge('Cielo despejado', 'idle');
