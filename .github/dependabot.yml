@@ -1,0 +1,7 @@
+# Dependabot avisa con una propuesta cuando las acciones de GitHub que usa el flujo tienen versión nueva.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

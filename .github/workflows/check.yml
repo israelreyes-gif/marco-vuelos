@@ -1,5 +1,8 @@
 name: Comprobar
 on: [push, pull_request]
+# El flujo solo lee el código: sin permisos de escritura por si algún día una acción se viera comprometida.
+permissions:
+  contents: read
 jobs:
   check:
     runs-on: ubuntu-latest
