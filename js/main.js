@@ -199,7 +199,9 @@ document.getElementById('findBtn').addEventListener('click', () => openFlightSea
   startFollow(normalize(raw, true));
 }));
 attachTap(canvas, () => hits, hex => { if (!follow.active()) selectedHex = hex; });
-attachDoubleTap(canvas, () => { if (!follow.active() && !pageOpen()) syncRest(rest.enter(Date.now(), lastHexes)); });
+const enterRest = () => { if (!follow.active() && !pageOpen()) syncRest(rest.enter(Date.now(), lastHexes)); };
+attachDoubleTap(canvas, enterRest);
+attachDoubleTap(document.getElementById('panel'), enterRest);
 
 function draw() {
   resize();
