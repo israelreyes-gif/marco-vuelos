@@ -11,6 +11,7 @@
   --near-bg: #12365f; --near-fg: #8fc6ff;
   --rare-bg: #5a3a05; --rare-fg: #ffc766;
   --special-bg: #3b2160; --special-fg: #d8b4fe;
+  --iss-bg: #0b3d3a; --iss-fg: #5eead4;
   --idle-bg: #1a2338; --idle-fg: #8fa3c4;
   --warn-bg: #3a2a05; --warn-line: #7a5a10; --warn-fg: #ffd98a;
   --on-accent: #06203d;
@@ -30,6 +31,7 @@
   --near-bg: #d8e9fd; --near-fg: #1b5fae;
   --rare-bg: #fde9c7; --rare-fg: #8a5200;
   --special-bg: #eadcfb; --special-fg: #5b2a96;
+  --iss-bg: #d5f5ef; --iss-fg: #0b5c55;
   --idle-bg: #e6ebf4; --idle-fg: #5b6b88;
   --warn-bg: #fff4d6; --warn-line: #e0b84a; --warn-fg: #6b4a00;
   --on-accent: #ffffff;
@@ -117,6 +119,7 @@ body {
 .badge.near { background: var(--near-bg); color: var(--near-fg); }
 .badge.rare { background: var(--rare-bg); color: var(--rare-fg); }
 .badge.special { background: var(--special-bg); color: var(--special-fg); }
+.badge.iss { background: var(--iss-bg); color: var(--iss-fg); }
 .badge.follow { background: var(--accent-bg); color: var(--accent-fg); }
 .badge.idle { background: var(--idle-bg); color: var(--muted); }
 #head { display: flex; align-items: flex-start; gap: 12px; }

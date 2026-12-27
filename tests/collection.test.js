@@ -117,3 +117,24 @@ test('especiales: se reconocen y tienen prioridad sobre el más cercano, no sobr
   assert.equal(pickShown([near, big, mil]).ac.hex, 'm');
   assert.equal(pickShown([near]).ac.hex, 'n');
 });
+
+import { createIssTrack } from '../js/logic/issTrack.js';
+
+test('ISS: saca rumbo y velocidad de dos posiciones y se adelanta entre consultas', () => {
+  const t = createIssTrack();
+  const project = (lat, lon) => ({ x: (lon - 0) * 111.32, y: (lat - 40) * 110.57 });
+  assert.equal(t.item(0, project), null);
+  t.push({ lat: 39.5, lon: 0, altKm: 420, velKmh: 27600, ts: 1000 }, 0);
+  t.push({ lat: 39.6, lon: 0, altKm: 420, velKmh: 27600, ts: 1001 }, 1000);
+  const a = t.item(1000, project);
+  assert.ok(a.ac.sat && a.ac.hex === 'iss' && Math.abs(a.ac.altKm - 420) < 1e-9);
+  const b = t.item(3000, project);
+  assert.ok(b.y > a.y + 10, 'avanza hacia el norte unos km en 2 s');
+  assert.equal(t.item(1000 + 61000, project), null, 'sin datos nuevos deja de salir');
+});
+
+test('ISS: va por delante de un avión raro', () => {
+  const ac = (hex, extra) => ({ hex, code: 'A320', squawk: '', emergency: 'none', mil: false, ...extra });
+  const items = [{ d: 5, ac: ac('m', { mil: true }) }, { d: 30, ac: ac('iss', { sat: true }) }];
+  assert.equal(pickShown(items).ac.hex, 'iss');
+});

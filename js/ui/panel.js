@@ -2,7 +2,7 @@ import { kindOf, kindLabel } from '../logic/kind.js';
 import { getUnits, fmtDist, fmtAlt, fmtSpd } from '../logic/units.js';
 import { createPanelPhoto } from './panelPhoto.js';
 
-const IDS = ['badge', 'call', 'air', 'route', 'dist', 'alt', 'spd', 'kind', 'typ', 'stamp', 'destCell', 'toDest'];
+const IDS = ['badge', 'call', 'air', 'route', 'dist', 'alt', 'spd', 'kind', 'typ', 'stamp', 'destCell', 'toDest', 'typCell', 'findBtn'];
 const el = {};
 const last = {};
 const radar = document.getElementById('radar');
@@ -53,7 +53,10 @@ export function updatePanel(view) {
   const follow = view.mode === 'follow';
   const showDest = follow && view.toDest != null;
   setHidden('destCell', !showDest);
-  photo.show(s ? s.ac.hex : null);
+  const sat = !!(s && s.ac.sat);
+  setHidden('typCell', sat);
+  setHidden('findBtn', sat);
+  photo.show(s && !sat ? s.ac.hex : null);
   if (!s) {
     setBadge('Cielo despejado', 'idle');
     set('call', 'Sin aviones');
@@ -64,17 +67,18 @@ export function updatePanel(view) {
     return;
   }
   if (follow) setBadge(view.lost ? 'Siguiendo · sin señal' : 'Siguiendo · ' + view.phase, 'follow');
+  else if (sat) setBadge('Especial: ISS', 'iss');
   else if (view.rare) setBadge('Raro: ' + view.rare, 'rare');
   else if (view.special) setBadge('Especial: ' + view.special, 'special');
   else if (view.mode === 'selected') setBadge('Seleccionado', 'near');
   else setBadge('Más cercano', 'near');
   set('call', s.ac.call || s.ac.reg || s.ac.hex);
   setRadarLabel('Radar de aviones cercanos. Avión mostrado: ' + (s.ac.call || s.ac.reg || s.ac.hex) + '.');
-  set('air', view.route && view.route.airline ? view.route.airline : '');
-  set('route', routeText(view.route));
+  set('air', sat ? s.ac.model : (view.route && view.route.airline ? view.route.airline : ''));
+  set('route', sat ? 'En órbita' : routeText(view.route));
   const km = view.dist != null ? view.dist : s.d;
   set('dist', fmtDist(km, un.dist) + (view.dir ? ' ' + view.dir : ''));
-  set('alt', fmtAlt(s.ac.alt, un.alt));
+  set('alt', sat ? fmtDist(s.ac.altKm, un.dist) : fmtAlt(s.ac.alt, un.alt));
   set('spd', fmtSpd(s.ac.gs, un.spd));
   set('kind', kindLabel(kindOf(s.ac)));
   set('typ', s.ac.model || '--');

@@ -4,6 +4,8 @@ import { CONFIG } from './config.js';
 import { KM_PER_NM, makeProjector } from './geo.js';
 import { fetchFlights } from './api/flights.js';
 import { fetchFollow } from './api/follow.js';
+import { fetchIss } from './api/iss.js';
+import { createIssTrack } from './logic/issTrack.js';
 import { getRoute, cachedRoute, retryDue } from './api/routes.js';
 import { rareReason, normalize } from './model/aircraft.js';
 import { specialName } from './logic/special.js';
@@ -44,6 +46,7 @@ const canvas = document.getElementById('radar');
 const ctx = canvas.getContext('2d');
 const projectHome = makeProjector(CONFIG.lat, CONFIG.lon);
 const store = createStore();
+const iss = createIssTrack();
 const follow = createFollowView(R_KM, CONFIG);
 const announcer = createAnnouncer(say);
 const collection = createCollectionStore();
@@ -146,6 +149,7 @@ function loadRoute(shown) {
 
 function refreshRoute(shown) {
   const hex = shown ? shown.ac.hex : null;
+  if (shown && shown.ac.sat) { shownHex = hex; route = undefined; return; } // la ISS no tiene ruta
   if (hex === shownHex) {
     // Si la consulta de la ruta falló por la red, se repite pasado un minuto.
     if (shown && route === null && retryDue(shown.ac.call)) loadRoute(shown);
@@ -227,6 +231,8 @@ function draw() {
     rKm = R_KM;
     items = store.positions(now, projectHome).filter(i => i.d <= R_KM);
     const news = sightings.check(items, now);
+    const issItem = iss.item(now, projectHome);
+    if (issItem && issItem.d <= R_KM) items.push(issItem);
     if (!document.querySelector('.page')) {
       news.forEach(n => toast(n.kind === 'model'
         ? '¡Nuevo en tu colección: ' + n.name + '!'
@@ -241,7 +247,7 @@ function draw() {
     view = { mode: sel ? 'selected' : 'auto', shown, route, age, rare: shown ? rareReason(shown.ac) : null, special: shown ? specialName(shown.ac) : null };
   }
   currentShown = shown;
-  followBtn.set(follow.active() ? 'Dejar de seguir' : (shown ? 'Seguir este vuelo' : null));
+  followBtn.set(follow.active() ? 'Dejar de seguir' : (shown && !shown.ac.sat ? 'Seguir este vuelo' : null));
   if (size) hits = drawRadar(ctx, size, items, shown, cfg, rKm, facing, currentTheme(), opts);
   updatePanel(view);
 }
@@ -265,7 +271,14 @@ function frame(t) {
 
 startUpdater(() => !follow.active() && !document.querySelector('.page, #picker, #flightBox'));
 
+// La ISS se consulta aparte, cada 5 s: va a 7 km/s y en el radar solo está unos segundos.
+async function pollIss() {
+  if (!document.hidden && !follow.active()) iss.push(await fetchIss(), Date.now());
+  setTimeout(pollIss, 5000);
+}
+
 poll();
+pollIss();
 requestAnimationFrame(frame);
 
 // La primera vez en este dispositivo: bienvenida y ajustes paso a paso.

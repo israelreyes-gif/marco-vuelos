@@ -118,7 +118,8 @@ export function drawRadar(ctx, size, items, shown, cfg, rKm, facingDeg = 0, them
     const isShown = shown && it.ac.hex === shown.ac.hex;
     const rare = !!rareReason(it.ac);
     const special = !rare && !!specialName(it.ac);
-    const color = rare ? COL.rare : (special ? COL.special : (isShown ? COL.sel : COL.plane));
+    const sat = !!it.ac.sat;
+    const color = sat ? COL.iss : (rare ? COL.rare : (special ? COL.special : (isShown ? COL.sel : COL.plane)));
     const s = sizeForAlt(it.ac.alt) * u * 1.05;
     const pos = P(it.x, it.y);
     hits.push({ hex: it.ac.hex, X: pos.X, Y: pos.Y });
@@ -135,7 +136,7 @@ export function drawRadar(ctx, size, items, shown, cfg, rKm, facingDeg = 0, them
     ctx.rotate((it.ac.track || 0) * Math.PI / 180 - rad);
     drawShape(ctx, kindOf(it.ac), color, s);
     ctx.restore();
-    if (isShown || rare || special) {
+    if (isShown || rare || special || sat) {
       ctx.fillStyle = color;
       ctx.fillText(it.ac.call || it.ac.hex, pos.X + 14 * u, pos.Y - 8 * u);
     }

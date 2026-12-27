@@ -12,7 +12,7 @@ const TURBOPROPS = new Set([
 ]);
 
 const LABELS = {
-  fighter: 'Caza', turboprop: 'Avión turbohélice', heli: 'Helicóptero', glider: 'Planeador',
+  sat: 'Estación espacial', fighter: 'Caza', turboprop: 'Avión turbohélice', heli: 'Helicóptero', glider: 'Planeador',
   light: 'Avioneta', heavy: 'Avión pesado', regional: 'Avión regional', jet: 'Avión a reacción'
 };
 
@@ -22,6 +22,7 @@ export function kindLabel(kind) {
 }
 
 export function kindOf(ac) {
+  if (ac.sat) return 'sat';
   const code = (ac.code || '').toUpperCase();
   if (FIGHTERS.has(code) || (ac.cat === 'A6' && ac.mil)) return 'fighter';
   if (TURBOPROPS.has(code)) return 'turboprop';
