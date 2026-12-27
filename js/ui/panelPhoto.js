@@ -1,6 +1,7 @@
 // Foto del avión que se muestra en la ficha (Planespotters). Se pide una sola vez por avión, se recuerda
 // 24 h solo en memoria (no se guardan imágenes) y, si no hay foto o falla la red, el hueco queda oculto.
 import { fetchPhoto } from '../collection/photos.js';
+import { safePhoto } from '../logic/safeUrl.js';
 
 const DAY_MS = 24 * 3600 * 1000;
 const RETRY_MS = 60000;
@@ -12,7 +13,8 @@ export function createPanelPhoto(els, fetcher = fetchPhoto, clock = Date.now) {
   const pending = new Set();
   let cur = null;
 
-  function render(p) {
+  function render(raw) {
+    const p = safePhoto(raw);
     if (!p) {
       els.root.hidden = true;
       els.img.removeAttribute('src');

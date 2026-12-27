@@ -2,6 +2,7 @@
 import { plane } from './aboutArt.js';
 import { photoFresh } from '../collection/photos.js';
 import { specialName } from '../logic/special.js';
+import { safePhoto } from '../logic/safeUrl.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -33,20 +34,21 @@ function pic(e, kind, now) {
   }
   const credit = document.createElement('span');
   credit.className = 'credit';
-  if (e && e.photo && photoFresh(e, now)) {
+  const photo = e && e.photo && photoFresh(e, now) ? safePhoto(e.photo) : null;
+  if (photo) {
     const a = document.createElement('a');
-    a.href = e.photo.link;
+    a.href = photo.link;
     a.target = '_blank';
     a.rel = 'noopener';
     const img = document.createElement('img');
-    img.src = e.photo.src;
+    img.src = photo.src;
     img.alt = '';
     img.loading = 'lazy';
     img.referrerPolicy = 'origin';
     img.addEventListener('error', () => { a.replaceWith(silhouette(kind, false)); credit.textContent = ''; });
     a.append(img);
     box.append(a);
-    credit.textContent = 'Foto: ' + e.photo.by;
+    credit.textContent = 'Foto: ' + photo.by;
   } else {
     box.append(silhouette(kind, !e));
   }

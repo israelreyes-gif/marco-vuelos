@@ -90,7 +90,8 @@ test('foto de la ficha: una petición por avión, oculta si no hay foto y reinte
   const { createPanelPhoto } = await import('../js/ui/panelPhoto.js');
   const mk = () => ({ root: { hidden: true }, img: { src: '', removeAttribute() { this.src = ''; }, addEventListener() {} }, link: { href: '' }, credit: { textContent: '' } });
   const els = mk();
-  let calls = 0; let answer = { src: 'u', link: 'l', by: 'Ana' }; let now = 1000;
+  let calls = 0; const U = n => ({ src: 'https://t.plnspttrs.net/' + n + '.jpg', link: 'https://www.planespotters.net/photo/' + n });
+  let answer = { ...U('1'), by: 'Ana' }; let now = 1000;
   const ph = createPanelPhoto(els, async () => { calls += 1; return answer; }, () => now);
   ph.show('a1'); await new Promise(r => setTimeout(r, 5));
   assert.equal(els.root.hidden, false); assert.equal(els.credit.textContent, 'Foto: Ana'); assert.equal(calls, 1);
@@ -101,7 +102,7 @@ test('foto de la ficha: una petición por avión, oculta si no hay foto y reinte
   assert.equal(els.root.hidden, true);
   answer = undefined; ph.show('c3'); await new Promise(r => setTimeout(r, 5)); assert.equal(calls, 3);
   ph.show('c3'); assert.equal(calls, 3);
-  now += 61000; answer = { src: 'u2', link: 'l2', by: '' }; ph.show('c3'); await new Promise(r => setTimeout(r, 5));
+  now += 61000; answer = { ...U('2'), by: '' }; ph.show('c3'); await new Promise(r => setTimeout(r, 5));
   assert.equal(calls, 4); assert.equal(els.credit.textContent, 'Planespotters');
 });
 
@@ -181,4 +182,26 @@ test('colección: el modelo especial visto se resalta; el no visto, no', () => {
     assert.doesNotMatch(modelCard('A388', null, 'Airbus A380', Date.now()).className, /special/);
     assert.doesNotMatch(modelCard('A320', { ...seen, name: 'A320' }, 'A320', Date.now()).className, /special/);
   } finally { global.document = doc; }
+});
+
+import { safePhoto } from '../js/logic/safeUrl.js';
+import { fetchPhoto } from '../js/collection/photos.js';
+
+test('fotos: solo https de Planespotters; lo demás se descarta', () => {
+  const ok = { src: 'https://t.plnspttrs.net/a/b.jpg', link: 'https://www.planespotters.net/photo/1/x', by: 'Ana' };
+  assert.deepEqual(safePhoto(ok), ok);
+  assert.equal(safePhoto({ ...ok, link: 'javascript:alert(1)' }), null);
+  assert.equal(safePhoto({ ...ok, link: 'https://planespotters.net.evil.com/x' }), null);
+  assert.equal(safePhoto({ ...ok, src: 'http://t.plnspttrs.net/a.jpg' }), null);
+  assert.equal(safePhoto({ ...ok, src: 'https://evil.com/a.jpg' }), null);
+  assert.equal(safePhoto({ ...ok, src: 'https://u:p@t.plnspttrs.net/a.jpg' }), null);
+  assert.equal(safePhoto({ ...ok, src: 'data:image/png;base64,AAAA' }), null);
+  assert.equal(safePhoto(null), null);
+  assert.equal(safePhoto({ ...ok, by: 'x'.repeat(500) }).by.length, 80);
+});
+
+test('fotos: una respuesta con enlace peligroso cuenta como «sin foto»', async () => {
+  const real = globalThis.fetch;
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ photos: [{ thumbnail_large: { src: 'https://t.plnspttrs.net/a.jpg' }, link: 'javascript:alert(1)', photographer: 'x' }] }) });
+  try { assert.equal(await fetchPhoto('abc123'), null); } finally { globalThis.fetch = real; }
 });

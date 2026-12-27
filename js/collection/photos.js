@@ -1,6 +1,8 @@
 // Fotos reales de Planespotters (gratis, sin clave). Reglas de su API: se envía el Origin de la página,
 // se enseña el nombre del fotógrafo junto a la foto y la foto enlaza a su página. Las imágenes NO se guardan
 // en el dispositivo (solo se muestran) y la respuesta se guarda como mucho 24 horas.
+import { safePhoto } from '../logic/safeUrl.js';
+
 const API = 'https://api.planespotters.net/pub/photos/hex/';
 const DAY_MS = 24 * 3600 * 1000;
 const FETCH_MS = 8000;
@@ -15,8 +17,8 @@ export async function fetchPhoto(hex) {
     const j = await r.json();
     const p = j && Array.isArray(j.photos) ? j.photos[0] : null;
     const t = p && p.thumbnail_large;
-    if (!p || !t || typeof t.src !== 'string' || typeof p.link !== 'string') return null;
-    return { src: t.src, link: p.link, by: String(p.photographer || '') };
+    if (!p || !t) return null;
+    return safePhoto({ src: t.src, link: p.link, by: p.photographer });
   } catch (e) {
     return undefined;
   } finally {
