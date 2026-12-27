@@ -581,3 +581,18 @@ footer {
 #collection .rbar.peak { background: var(--accent); }
 #collection .raxis { display: flex; justify-content: space-between; font-size: 11px; color: var(--faint); margin-top: 4px; }
 #collection .rcard .cname { margin-top: 2px; }
+
+/* Modo reposo */
+#rest { position: fixed; inset: 0; z-index: 15; background: #05080f; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+#rest[hidden] { display: none; }
+#restSvg { position: absolute; left: 50%; top: 50%; width: 150vmax; height: 150vmax; transform: translate(-50%, -50%); }
+#restBeam { transform-origin: 100px 100px; animation: restSpin 8s linear infinite; }
+@keyframes restSpin { to { transform: rotate(360deg); } }
+#rest.night #restBeam { display: none; }
+#restBox { position: relative; text-align: center; transition: transform 1s; }
+#restClock { font-size: min(22vw, 22vh); font-weight: 500; letter-spacing: 2px; line-height: 1; color: #aebbd4; font-variant-numeric: tabular-nums; }
+#restDate { font-size: min(5vw, 5vh); margin-top: 14px; color: #5d6b86; }
+#restNote { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 18px); text-align: center; font-size: 13px; color: #3f4a60; }
+#rest.night #restClock { color: #5d6b86; }
+#rest.night #restDate, #rest.night #restNote { color: #2f394d; }
+@media (prefers-reduced-motion: reduce) { #restBeam { animation: none; } }

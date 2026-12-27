@@ -40,6 +40,9 @@ import { createRecords } from './collection/records.js';
 import { createCollectionButton } from './ui/collectionButton.js';
 import { openCollection } from './ui/collectionPage.js';
 import { toast } from './ui/toast.js';
+import { createRest } from './logic/restMode.js';
+import { createRestScreen } from './ui/restScreen.js';
+import { attachDoubleTap } from './ui/doubleTap.js';
 
 const R_KM = CONFIG.radiusNm * KM_PER_NM;
 const canvas = document.getElementById('radar');
@@ -47,6 +50,13 @@ const ctx = canvas.getContext('2d');
 const projectHome = makeProjector(CONFIG.lat, CONFIG.lon);
 const store = createStore();
 const iss = createIssTrack();
+const rest = createRest(120000); // a los 2 minutos sin aviones entra el reposo
+const restScreen = createRestScreen({ place: CONFIG.place, lat: CONFIG.lat, lon: CONFIG.lon, onWake: () => syncRest(rest.wake(Date.now())) });
+let lastHexes = [];
+const pageOpen = () => !!document.querySelector('.page, #picker, #flightBox');
+function syncRest(changed) {
+  if (changed) restScreen[rest.active() ? 'show' : 'hide']();
+}
 const follow = createFollowView(R_KM, CONFIG);
 const announcer = createAnnouncer(say);
 const collection = createCollectionStore();
@@ -189,6 +199,7 @@ document.getElementById('findBtn').addEventListener('click', () => openFlightSea
   startFollow(normalize(raw, true));
 }));
 attachTap(canvas, () => hits, hex => { if (!follow.active()) selectedHex = hex; });
+attachDoubleTap(canvas, () => { if (!follow.active() && !pageOpen()) syncRest(rest.enter(Date.now(), lastHexes)); });
 
 function draw() {
   resize();
@@ -209,6 +220,7 @@ function draw() {
       items.push(shown);
     }
     refreshRoute(shown);
+    rest.busy(now);
     const level = getVoiceSetting();
     if (level === 'full' && !places && now >= placesRetryAt) {
       placesRetryAt = now + 60000; // si falla, se reintenta como pronto a los 60 s
@@ -233,6 +245,10 @@ function draw() {
     const news = sightings.check(items, now);
     const issItem = iss.item(now, projectHome);
     if (issItem && issItem.d <= R_KM) items.push(issItem);
+    lastHexes = items.map(i => i.ac.hex);
+    if (pageOpen()) rest.busy(now);
+    else syncRest(rest.tick(now, lastHexes));
+    if (rest.active()) return; // en reposo no se dibuja el radar
     if (!document.querySelector('.page')) {
       news.forEach(n => toast(n.kind === 'model'
         ? '¡Nuevo en tu colección: ' + n.name + '!'

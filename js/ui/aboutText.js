@@ -8,6 +8,7 @@ export const ABOUT_SECTIONS = [
       'El radar muestra los aviones que hay ahora mismo alrededor del lugar que has elegido. El círculo exterior marca el alcance; el texto de la esquina dice cuántos kilómetros (o millas) son.',
       { art: 'cercano' },
       '«Más cercano» es el avión que ahora tienes más cerca y es el que sale en la ficha. «Raro» es un avión militar o de emergencia: se queda en la ficha hasta que sale del radar.',
+      'Reposo: con 2 minutos sin aviones, o con un doble toque en el radar, la pantalla pasa a una hora grande y tranquila. Un toque en la pantalla vuelve al radar, y vuelve solo cuando aparece un avión nuevo.',
       { art: 'fases' },
       'Los aviones que se acercan a un aeropuerto se van encogiendo y los que acaban de despegar van creciendo. El tamaño depende de la altitud.',
       { art: 'aeropuertos' },

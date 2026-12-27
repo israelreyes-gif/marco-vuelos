@@ -40,6 +40,11 @@ html{background:#0b1220}
 </svg>
 <h1>Marco de vuelos</h1><p>los aviones de tu cielo</p>
 </div>
+<div id="rest" hidden aria-label="Modo reposo. Toca la pantalla para volver">
+<svg id="restSvg" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#14203a" stroke-width=".3"><circle cx="100" cy="100" r="25"/><circle cx="100" cy="100" r="50"/><circle cx="100" cy="100" r="75"/><circle cx="100" cy="100" r="100"/><line x1="100" y1="0" x2="100" y2="200"/><line x1="0" y1="100" x2="200" y2="100"/></g><g id="restBeam"><path d="M100,100 L100.0,0.0 L89.5,0.5 Z" fill="#2dd4bf" opacity="0.080"/><path d="M100,100 L89.5,0.5 L79.2,2.2 Z" fill="#2dd4bf" opacity="0.072"/><path d="M100,100 L79.2,2.2 L69.1,4.9 Z" fill="#2dd4bf" opacity="0.064"/><path d="M100,100 L69.1,4.9 L59.3,8.6 Z" fill="#2dd4bf" opacity="0.056"/><path d="M100,100 L59.3,8.6 L50.0,13.4 Z" fill="#2dd4bf" opacity="0.048"/><path d="M100,100 L50.0,13.4 L41.2,19.1 Z" fill="#2dd4bf" opacity="0.040"/><path d="M100,100 L41.2,19.1 L33.1,25.7 Z" fill="#2dd4bf" opacity="0.032"/><path d="M100,100 L33.1,25.7 L25.7,33.1 Z" fill="#2dd4bf" opacity="0.024"/><path d="M100,100 L25.7,33.1 L19.1,41.2 Z" fill="#2dd4bf" opacity="0.016"/><path d="M100,100 L19.1,41.2 L13.4,50.0 Z" fill="#2dd4bf" opacity="0.008"/></g></svg>
+<div id="restBox"><div id="restClock">--:--</div><div id="restDate"></div></div>
+<div id="restNote"></div>
+</div>
 <main id="app">
   <canvas id="radar" role="img" aria-label="Radar de aviones cercanos"></canvas>
   <aside id="panel">

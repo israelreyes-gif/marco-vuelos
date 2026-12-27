@@ -138,3 +138,31 @@ test('ISS: va por delante de un avión raro', () => {
   const items = [{ d: 5, ac: ac('m', { mil: true }) }, { d: 30, ac: ac('iss', { sat: true }) }];
   assert.equal(pickShown(items).ac.hex, 'iss');
 });
+
+import { createRest } from '../js/logic/restMode.js';
+
+test('reposo: entra a los 2 minutos sin aviones y sale con uno nuevo', () => {
+  const r = createRest(120000);
+  assert.equal(r.tick(0, []), false);
+  assert.equal(r.tick(119000, []), false);
+  assert.equal(r.tick(120000, []), true);
+  assert.ok(r.active());
+  assert.equal(r.tick(121000, []), false);
+  assert.equal(r.tick(122000, ['a']), true);
+  assert.ok(!r.active());
+  assert.equal(r.tick(123000, ['a']), false);
+  assert.equal(r.tick(123000 + 119000, []), false, 'la cuenta empieza al irse el avión');
+});
+
+test('reposo: a mano, los aviones que había no lo despiertan; un toque sí, y la cuenta se reinicia', () => {
+  const r = createRest(120000);
+  r.tick(0, ['a']);
+  assert.equal(r.enter(1000, ['a']), true);
+  assert.equal(r.tick(2000, ['a']), false);
+  assert.equal(r.tick(3000, ['a', 'b']), true);
+  assert.equal(r.enter(4000, ['a', 'b']), true);
+  assert.equal(r.wake(5000), true);
+  assert.equal(r.wake(5001), false);
+  r.busy(6000);
+  assert.equal(r.tick(6000 + 119000, []), false);
+});
