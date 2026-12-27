@@ -65,3 +65,13 @@ test('el mensaje de límite no cambia mientras dura el límite', () => {
   assert.match(messageFor('limit', 200), /3 min/);
   assert.match(messageFor('offline'), /Sin conexión/);
 });
+
+test('lugar guardado: coordenadas fuera de rango o raras vuelven al lugar por defecto', async () => {
+  const { getPlace } = await import('../js/settings/settings.js');
+  const put = p => { ls.mv_settings_v1 = JSON.stringify({ place: p }); return getPlace(); };
+  const ok = { name: 'Sevilla', lat: 37.39, lon: -5.99 };
+  assert.deepEqual(put(ok), ok);
+  const def = put('rivas');
+  [{ ...ok, lat: 1e21 }, { ...ok, lat: 91 }, { ...ok, lon: -181 }, { ...ok, lat: '37' }, { ...ok, name: 5 }, { ...ok, name: 'x'.repeat(200) }, { ...ok, lat: null }]
+    .forEach(bad => assert.deepEqual(put(bad), def));
+});

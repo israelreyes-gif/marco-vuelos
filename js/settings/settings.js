@@ -32,7 +32,9 @@ export function getOrientation() {
 // Lugar guardado: { name, sub, lat, lon }. Acepta el formato antiguo (solo el id).
 export function getPlace() {
   const p = loadSettings().place;
-  if (p && typeof p === 'object' && p.name && typeof p.lat === 'number' && typeof p.lon === 'number') return p;
+  // Lo guardado puede estar manipulado o roto: nombre de texto razonable y coordenadas reales; si no, el lugar por defecto.
+  if (p && typeof p === 'object' && typeof p.name === 'string' && p.name && p.name.length <= 120 &&
+    Number.isFinite(p.lat) && Number.isFinite(p.lon) && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180) return p;
   return placeById(typeof p === 'string' ? p : 'rivas');
 }
 
