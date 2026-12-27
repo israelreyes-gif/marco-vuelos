@@ -166,3 +166,19 @@ test('reposo: a mano, los aviones que había no lo despiertan; un toque sí, y l
   r.busy(6000);
   assert.equal(r.tick(6000 + 119000, []), false);
 });
+
+import { modelCard } from '../js/ui/collectionCards.js';
+
+test('colección: el modelo especial visto se resalta; el no visto, no', () => {
+  const doc = global.document;
+  global.document = {
+    createElement: () => ({ className: '', dataset: {}, children: [], append(...c) { this.children.push(...c); }, set textContent(v) { this._t = v; }, get textContent() { return this._t || ''; } }),
+    createElementNS: () => ({ setAttribute() {}, appendChild() {}, append() {} })
+  };
+  try {
+    const seen = { n: 1, last: Date.now(), name: 'Airbus A380', kind: 'heavy', mil: false };
+    assert.match(modelCard('A388', seen, 'Airbus A380', Date.now()).className, /special/);
+    assert.doesNotMatch(modelCard('A388', null, 'Airbus A380', Date.now()).className, /special/);
+    assert.doesNotMatch(modelCard('A320', { ...seen, name: 'A320' }, 'A320', Date.now()).className, /special/);
+  } finally { global.document = doc; }
+});

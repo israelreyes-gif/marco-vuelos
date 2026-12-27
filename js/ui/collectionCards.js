@@ -1,6 +1,7 @@
 // Fichas de la colección: modelos de avión (cuadrícula) y aerolíneas (filas).
 import { plane } from './aboutArt.js';
 import { photoFresh } from '../collection/photos.js';
+import { specialName } from '../logic/special.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -60,11 +61,12 @@ const times = n => n === 1 ? '1 vez' : n + ' veces';
 
 export function modelCard(code, e, name, now) {
   const el = document.createElement('div');
-  el.className = 'ccard' + (e ? '' : ' locked') + (e && e.mil ? ' rare' : '');
+  const special = !!(e && !e.mil && specialName({ code }));
+  el.className = 'ccard' + (e ? '' : ' locked') + (e && e.mil ? ' rare' : '') + (special ? ' special' : '');
   const { box, credit } = pic(e, e && e.kind, now);
   el.append(box,
     line('cname', e ? e.name || name : '?'),
-    line('cmeta', e ? (e.mil ? 'Raro · ' : '') + 'Visto ' + times(e.n) : 'Por descubrir'));
+    line('cmeta', e ? (e.mil ? 'Raro · ' : special ? 'Especial · ' : '') + 'Visto ' + times(e.n) : 'Por descubrir'));
   if (e) el.append(line('cmeta', 'Último: ' + when(e.last)));
   if (credit.textContent) el.append(credit);
   el.dataset.code = code;

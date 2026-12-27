@@ -546,6 +546,7 @@ footer {
 #collection .clist { display: grid; gap: 8px; }
 #collection .ccard, #collection .crow { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 #collection .ccard.rare { border-color: var(--rare-fg); }
+#collection .ccard.special { border-color: var(--special-fg); }
 #collection .locked { background: transparent; border-style: dashed; }
 #collection .locked .cname { color: var(--faint); }
 #collection .pic { display: flex; align-items: center; justify-content: center; background: var(--btn); overflow: hidden; }
