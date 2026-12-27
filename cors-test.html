@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><pre id="o">cargando</pre>
+<script>
+fetch('https://api.wheretheiss.at/v1/satellites/25544',{cache:'no-store'}).then(r=>r.text().then(t=>{document.getElementById('o').textContent='OK '+r.status+' '+t}))
+.catch(e=>{document.getElementById('o').textContent='FALLO '+e});
+</script>
