@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><pre id="o">cargando</pre>
+<script>
+const B='https://israelreyes-proxy.netlify.app/vuelos/api/v2';
+async function t(p){try{const r=await fetch(B+p,{cache:'no-store'});return p+' -> '+r.status+' cache='+r.headers.get('X-Cache')+' retry='+r.headers.get('Retry-After');}catch(e){return p+' -> FALLO '+e}}
+(async()=>{const o=[];
+o.push(await t('/lat/40.33/lon/-3.52/dist/20'));
+o.push(await t('/lat/40.331234/lon/-3.521234/dist/20'));
+o.push(await t('/lat/40.33/lon/-3.52/dist/251'));
+o.push(await t('/lat/95/lon/-3.52/dist/20'));
+document.getElementById('o').textContent=o.join('\n');})();
+</script>
