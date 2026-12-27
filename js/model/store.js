@@ -14,7 +14,8 @@ export function createStore() {
     const seen = new Set();
     rawList.forEach(raw => {
       if (!raw || typeof raw !== 'object') return;
-      const ac = normalize(raw, raw.hex === keepHex);
+      let ac = null;
+      try { ac = normalize(raw, raw.hex === keepHex); } catch (e) { return; } // un registro raro no tumba a los demás
       if (!ac) return;
       seen.add(ac.hex);
       const old = map.get(ac.hex);

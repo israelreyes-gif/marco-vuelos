@@ -49,3 +49,20 @@ test('lo que ya no llega se quita, salvo el avión que se sigue', () => {
   const hexes = s.positions(10000, proj).map(i => i.ac.hex);
   assert.deepEqual(hexes, ['a1']);
 });
+
+test('un aviso con datos de tipo equivocado se descarta y no tumba a los demás', () => {
+  const s = createStore();
+  const bad = [
+    { hex: 'a', lat: 1, lon: 1, flight: {} },
+    { hex: 'b', lat: 1, lon: 1, flight: 12, r: [], desc: {}, t: 5, squawk: ['x'], emergency: {} },
+    { hex: 'c', lat: 1e308, lon: 1 },
+    { hex: 'd', lat: 95, lon: 1 },
+    { hex: 'e', lat: 1, lon: 200 },
+    { hex: 7, lat: 1, lon: 1 },
+    { lat: 1, lon: 1 }
+  ];
+  s.update([plane(), ...bad], 0);
+  const out = s.positions(0, (lat, lon) => ({ x: lon, y: lat }));
+  assert.ok(out.some(o => o.ac.hex === plane().hex), 'el avión bueno sigue');
+  assert.ok(out.every(o => typeof o.ac.call === 'string' && typeof o.ac.model === 'string' && Number.isFinite(o.x)));
+});
